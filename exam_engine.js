@@ -4,12 +4,12 @@
  * - Полный список из 110 студентов (ID 1..110)
  * - Таймер 50:00 + перетаскиваемый калькулятор + античитинг
  * - Переключатель языков RU / EN
- * - Единая кнопка итоговой отправки всех 4 заданий (100 баллов) в Google-таблицу
+ * - Отправка сырых черновиков на серверную проверку в Google Apps Script
  */
 
 const EXAM_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
-const EXAM_DURATION_MS = 50 * 60 * 1000; // 50 минут
-const EXAM_STORAGE_KEY = "almau_econ_final_2026_v2";
+const EXAM_DURATION_MS = 50 * 60 * 1000;
+const EXAM_STORAGE_KEY = "almau_econ_final_2026_v3";
 const EXAM_PENALTY_3_LEAVES = 15;
 
 const STUDENTS_EXAM = [
@@ -140,9 +140,8 @@ const I18N = {
     readyFmt: (n) => `Заполнено: ${n}/4`,
     wordsFmt: (w) => w < 30 ? `${w} слов (мин. 30, цель 30–50)` : w <= 50 ? `${w} слов (оптимально 30–50)` : `${w} слов (засчитывается)`,
     errSelectStudent: "⚠ Сначала выберите свою фамилию в верхнем списке!",
-    confirmSubmit: "Вы уверены, что хотите завершить экзамен и отправить все 4 задания? Повторная отправка будет недоступна.",
     sending: "⏳ Отправка итоговой работы в ведомость преподавателя...",
-    submittedOk: (done) => `✅ Экзамен завершён и отправлен! Заполнено заданий: ${done} из 4. Данные переданы в Google-таблицу.`
+    submittedOk: (done) => `✅ Отправлено в таблицу преподавателя! Заполнено заданий: ${done} из 4.`
   },
   en: {
     examBadge: "FINAL EXAM • ECONOMICS",
@@ -157,9 +156,8 @@ const I18N = {
     readyFmt: (n) => `Filled: ${n}/4`,
     wordsFmt: (w) => w < 30 ? `${w} words (min 30, target 30–50)` : w <= 50 ? `${w} words (optimal 30–50)` : `${w} words (accepted)`,
     errSelectStudent: "⚠ Please select your name from the top dropdown first!",
-    confirmSubmit: "Are you sure you want to finish the exam and submit all 4 tasks? You will not be able to resubmit.",
     sending: "⏳ Submitting your exam package to the instructor's gradebook...",
-    submittedOk: (done) => `✅ Exam submitted successfully! Tasks completed: ${done} of 4. Data recorded in Google Sheets.`
+    submittedOk: (done) => `✅ Sent to instructor's gradebook! Tasks completed: ${done} of 4.`
   }
 };
 
@@ -206,47 +204,6 @@ function updateWordBadge(taEl, badgeEl) {
     badgeEl.style.color = '#fbbf24';
     badgeEl.style.borderColor = 'rgba(251, 191, 36, 0.4)';
   }
-}
-
-function evaluateEssay(essayText, expectedNumbers, keywordGroups, pasteCount) {
-  const text = String(essayText || '').trim();
-  const lower = text.toLowerCase();
-  const words = countWords(text);
-  const st = getExamState();
-
-  if (words === 0) {
-    return { score: 0, words: 0, aiRisk: 'NO ANSWER' };
-  }
-
-  let lengthScore = words >= 28 ? 3 : words >= 20 ? 2 : words >= 10 ? 1 : 0;
-
-  let numMatches = 0;
-  const cleanNums = lower.replace(/,/g, '.');
-  expectedNumbers.forEach(num => {
-    const s1 = String(Math.round(num * 10) / 10);
-    const s2 = String(Math.round(num));
-    if (cleanNums.includes(s1) || (s2.length >= 2 && cleanNums.includes(s2))) numMatches++;
-  });
-  const numScore = expectedNumbers.length === 0 ? 3.5 : Math.min(3.5, (numMatches / Math.min(2, expectedNumbers.length)) * 3.5);
-
-  let kwHits = 0;
-  keywordGroups.forEach(group => {
-    if (group.some(stem => lower.includes(stem))) kwHits++;
-  });
-  const kwScore = keywordGroups.length === 0 ? 3.5 : Math.min(3.5, (kwHits / keywordGroups.length) * 3.5);
-
-  const score = Math.min(10, Math.round((lengthScore + numScore + kwScore) * 10) / 10);
-
-  const reasons = [];
-  if ((st.tabLeaves || 0) >= 3) reasons.push(`PENALTY -${EXAM_PENALTY_3_LEAVES} (${st.tabLeaves} tab leaves)`);
-  else if (st.tabLeaves > 0) reasons.push(`tab leaves (${st.tabLeaves}x)`);
-  if (pasteCount > 0) reasons.push(`paste (${pasteCount}x)`);
-  if (words >= 30 && numMatches === 0) reasons.push('no variant numbers');
-
-  const aiRisk = (st.tabLeaves >= 2 || pasteCount > 0) ? `HIGH (${reasons.join(', ')})`
-               : reasons.length > 0 ? `MEDIUM (${reasons.join(', ')})` : 'LOW (Original)';
-
-  return { score, words, aiRisk };
 }
 
 function saveDraft(taskKey, dataObj) {
@@ -346,7 +303,6 @@ function initStudentDropdown() {
   sel.innerHTML = `<option value="-1" ${st.studentId < 0 ? 'selected' : ''} disabled>${dict.selectPlaceholder}</option>` +
     STUDENTS_EXAM.map(s => `<option value="${s.id}" ${s.id === st.studentId ? 'selected' : ''}>#${s.id} — ${s.name}</option>`).join('');
 
-  // Тестовый аккаунт #0 не блокируем для удобства повторных проверок преподавателем
   if (st.lockedStudent && st.studentId > 0) {
     sel.disabled = true;
   }
@@ -377,28 +333,21 @@ async function submitFullExam() {
     return;
   }
 
-  if (!confirm(dict.confirmSubmit)) return;
-
-  const t1 = window.MicroTasks.gradeMicroSlot(1, st.studentId);
-  const t2 = window.MicroTasks.gradeMicroSlot(2, st.studentId);
-  const t3 = window.MacroTasks.gradeAdAsTask(st.studentId);
-  const t4 = window.MacroTasks.gradeMonetaryTask(st.studentId);
-
-  const hasPenalty = (st.tabLeaves || 0) >= 3;
-  const rawTotal = t1.score + t2.score + t3.score + t4.score;
-  const finalTotal = Math.max(0, Math.round((rawTotal - (hasPenalty ? EXAM_PENALTY_3_LEAVES : 0)) * 10) / 10);
-
   let doneCount = 0;
-  [t1, t2, t3, t4].forEach(t => { if (t.score > 0 || t.words > 0) doneCount++; });
+  ['task1', 'task2', 'task3', 'task4'].forEach(k => {
+    const d = st.drafts[k];
+    if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && d.numInput !== ''))) doneCount++;
+  });
 
+  const startMs = st.startTime || Date.now();
   const payload = {
     studentId: st.studentId,
     studentName: st.studentName,
-    lang: st.lang,
-    totalScore: finalTotal,
+    lang: st.lang || 'ru',
+    startTime: new Date(startMs).toLocaleString('ru-RU'),
+    startTimeMs: startMs,
     tabLeaves: st.tabLeaves || 0,
-    penaltyPoints: hasPenalty ? EXAM_PENALTY_3_LEAVES : 0,
-    tasks: { task1: t1, task2: t2, task3: t3, task4: t4 }
+    drafts: st.drafts || {}
   };
 
   st.submitted = true;
@@ -415,12 +364,12 @@ async function submitFullExam() {
     await fetch(EXAM_WEBHOOK_URL, {
       method: 'POST',
       mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
     statusEl.innerHTML = `<span class="text-emerald-400 font-bold">${dict.submittedOk(doneCount)}</span>`;
   } catch (err) {
-    statusEl.innerHTML = `<span class="text-amber-400">⚠ Saved locally, network error: ${err.message}</span>`;
+    statusEl.innerHTML = `<span class="text-amber-400">⚠ Ошибка сети: ${err.message}</span>`;
   }
 }
 
@@ -511,7 +460,7 @@ function initProctoring() {
     lastTs = Date.now();
 
     const st = getExamState();
-    if (st.studentId <= 0) return; // Не штрафуем тестовый профиль #0
+    if (st.studentId <= 0) return;
     st.tabLeaves = (st.tabLeaves || 0) + 1;
     saveExamState(st);
 
@@ -526,8 +475,7 @@ function initProctoring() {
 window.ExamEngine = {
   saveDraft,
   getDraft,
-  updateWordBadge,
-  evaluateEssay
+  updateWordBadge
 };
 
 document.addEventListener('DOMContentLoaded', () => {
