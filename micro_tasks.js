@@ -1,10 +1,7 @@
 /**
- * Модуль микроэкономических заданий (RU / EN)
- * 4 модели без подсказок:
- * 1) Monopoly (Монополия — без карточки прибыли и без блока подсказок)
- * 2) Cournot (Дуополия Курно — кривые реакции BR1/BR2 без числовых координат Nash, без карточек прибыли)
- * 3) Regulation (Антимонопольное регулирование — зоны CS/PS/DWL без чисел внутри, с проекциями точек на оси)
- * 4) MPL (Предельный продукт труда — таблица без столбцов MPL/VMPL, без подсветки строки, живой график Q(L))
+ * Клиентский модуль микроэкономических заданий (RU / EN)
+ * Содержит только интерфейс, графики и сбор ответов студента.
+ * Эталонные расчёты и выставление баллов выполняются на сервере в Google Apps Script.
  */
 
 const MICRO_TICKET_PAIRS = [
@@ -16,13 +13,15 @@ const MICRO_TICKET_PAIRS = [
   ['regulation', 'mpl']
 ];
 
+const ADV_IDS = [11, 29, 44, 83, 89, 90];
+
 function getStudentMicroPair(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
   return MICRO_TICKET_PAIRS[sid % MICRO_TICKET_PAIRS.length];
 }
 
 // ============================================================================
-// 1. МОНОПОЛИЯ (MONOPOLY)
+// 1. МОНОПОЛИЯ
 // ============================================================================
 const MONOPOLY_SCENARIOS = [
   { ru: "Единый оператор скоростного интернет-канала в закрытом наукограде", en: "Sole high-speed fiber internet operator in a closed tech park" },
@@ -49,23 +48,19 @@ const MONOPOLY_SCENARIOS = [
 
 function getMonopolyVariant(studentId) {
   const idx = Math.max(0, Number(studentId) || 0);
+  const adv = ADV_IDS.includes(idx);
   const scenario = MONOPOLY_SCENARIOS[idx % MONOPOLY_SCENARIOS.length];
-  const aPool = [80, 90, 100, 110, 120, 130, 140];
-  const mcPool = [10, 20, 30, 40, 50];
+  const aPool = adv ? [94, 106, 118, 134, 142] : [80, 90, 100, 110, 120, 130, 140];
+  const mcPool = adv ? [14, 22, 26, 34, 46] : [10, 20, 30, 40, 50];
   const fcPool = [180, 220, 260, 300, 340, 380, 420, 480, 540, 600, 660, 720];
 
   const a = aPool[(idx * 3 + Math.floor(idx / 7)) % aPool.length];
   let mc = mcPool[(idx * 2 + Math.floor(idx / 5)) % mcPool.length];
-  if (mc >= a - 30) mc = 20;
-  if ((a - mc) % 2 !== 0) mc += 10;
+  if (mc >= a - 30) mc = adv ? 22 : 20;
+  if ((a - mc) % 2 !== 0) mc += 2;
   const fc = fcPool[(idx * 5 + Math.floor(idx / 3)) % fcPool.length];
 
-  return {
-    id: idx + 1,
-    titleRu: `${idx + 1}. ${scenario.ru}`,
-    titleEn: `${idx + 1}. ${scenario.en}`,
-    a, fc, mc
-  };
+  return { id: idx + 1, titleRu: `${idx + 1}. ${scenario.ru}`, titleEn: `${idx + 1}. ${scenario.en}`, a, fc, mc };
 }
 
 function mountMonopoly(containerEl, slotNum, studentId, lang) {
@@ -194,9 +189,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn
-                  ? 'Step 2 (5 pts): Calculate Deadweight Loss (DWL):'
-                  : 'Шаг 2 (5 б.): Рассчитайте чистые общественные потери (DWL):'}
+                ${isEn ? 'Step 2 (5 pts): Calculate Deadweight Loss (DWL):' : 'Шаг 2 (5 б.): Рассчитайте чистые общественные потери (DWL):'}
               </label>
               <input type="number" step="0.1" id="m1-${slotNum}-num" value="${initDwl}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите число'}"
@@ -312,45 +305,8 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
   render();
 }
 
-function gradeMonopoly(slotNum, studentId) {
-  const v = getMonopolyVariant(studentId);
-  const d = window.ExamEngine.getDraft(`task${slotNum}`) || {};
-  const optQ = (v.a - v.mc) / 2;
-  const optP = v.a - optQ;
-  const qc = v.a - v.mc;
-  const trueDWL = 0.5 * (optP - v.mc) * (qc - optQ);
-
-  let simScore = 0;
-  if (Number(d.a) === v.a) simScore += 2.5;
-  if (Number(d.fc) === v.fc) simScore += 2.5;
-  if (Number(d.mc) === v.mc) simScore += 2.5;
-  if (Number(d.q) === optQ) simScore += 2.5;
-
-  const userDWL = parseFloat(d.numInput);
-  let calcScore = 0;
-  if (!isNaN(userDWL) && Math.abs(userDWL - trueDWL) <= Math.max(1.5, trueDWL * 0.03)) calcScore = 5;
-  else if (!isNaN(userDWL) && Math.abs(userDWL - trueDWL) <= trueDWL * 0.12) calcScore = 2.5;
-
-  const essayEval = window.ExamEngine.evaluateEssay(
-    d.essay || '',
-    [optQ, optP, trueDWL],
-    [['mr', 'предельн', 'marginal'], ['mc', 'издерж', 'cost'], ['цен', 'выпуск', 'price', 'output'], ['потер', 'dwl', 'deadweight']],
-    d.pasteCount || 0
-  );
-
-  return {
-    taskName: 'Monopoly',
-    score: Math.round((simScore + calcScore + essayEval.score) * 10) / 10,
-    maxScore: 25,
-    breakdown: `Sim:${simScore}/10 | DWL:${calcScore}/5 (ref ${trueDWL.toFixed(1)}) | Essay:${essayEval.score}/10`,
-    words: essayEval.words,
-    aiRisk: essayEval.aiRisk,
-    essay: d.essay || ''
-  };
-}
-
 // ============================================================================
-// 2. ДУОПОЛИЯ КУРНО (COURNOT DUOPOLY — без координат Nash и без карточек прибыли)
+// 2. ДУОПОЛИЯ КУРНО
 // ============================================================================
 const COURNOT_SCENARIOS = [
   { ru: "Два оператора магистральных оптоволоконных сетей в регионе", en: "Two regional backbone fiber-optic operators" },
@@ -365,24 +321,15 @@ const COURNOT_SCENARIOS = [
 
 function getCournotVariant(studentId) {
   const idx = Math.max(0, Number(studentId) || 0);
+  const adv = ADV_IDS.includes(idx);
   const sc = COURNOT_SCENARIOS[idx % COURNOT_SCENARIOS.length];
-  const aPool = [100, 120, 140];
-  const mcPool = [20, 30, 40];
-  const a = aPool[idx % aPool.length];
-  const mc = mcPool[Math.floor(idx / 3) % mcPool.length];
-
-  // Выбираем q2 так, чтобы оптимальный ответ q1* = (a - mc - q2)/2 был целым числом!
+  const a = adv ? [114, 126, 138][idx % 3] : [100, 120, 140][idx % 3];
+  const mc = adv ? [18, 26, 34][Math.floor(idx / 3) % 3] : [20, 30, 40][Math.floor(idx / 3) % 3];
   const rem = a - mc;
-  const q2Options = [rem / 2 - 10, rem / 2, rem / 2 + 10, rem / 2 + 16].filter(x => x > 10 && x < rem - 10 && (rem - x) % 2 === 0);
-  const q2 = q2Options[idx % q2Options.length] || Math.floor(rem / 2);
-  const optQ1 = (a - mc - q2) / 2;
+  const q2Opts = [rem / 2 - 10, rem / 2, rem / 2 + 10, rem / 2 + 16].filter(x => x > 10 && x < rem - 10 && (rem - x) % 2 === 0);
+  const q2 = q2Opts[idx % q2Opts.length] || Math.floor(rem / 2);
 
-  return {
-    id: idx + 1,
-    titleRu: `${idx + 1}. ${sc.ru}`,
-    titleEn: `${idx + 1}. ${sc.en}`,
-    a, mc, q2, optQ1
-  };
+  return { id: idx + 1, titleRu: `${idx + 1}. ${sc.ru}`, titleEn: `${idx + 1}. ${sc.en}`, a, mc, q2 };
 }
 
 function mountCournot(containerEl, slotNum, studentId, lang) {
@@ -431,7 +378,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-sky-400" id="m2-${slotNum}-val-a">${initA}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m2-${slotNum}-sl-a" class="retro-range" min="80" max="150" step="10" value="${initA}">
+              <input type="range" id="m2-${slotNum}-sl-a" class="retro-range" min="80" max="150" step="2" value="${initA}">
             </div>
 
             <div class="retro-box">
@@ -440,7 +387,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-emerald-400" id="m2-${slotNum}-val-mc">${initMc}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m2-${slotNum}-sl-mc" class="retro-range" min="10" max="50" step="10" value="${initMc}">
+              <input type="range" id="m2-${slotNum}-sl-mc" class="retro-range" min="10" max="50" step="2" value="${initMc}">
             </div>
 
             <div class="retro-box">
@@ -506,9 +453,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn
-                  ? 'Step 2 (5 pts): Calculate our firm profit π₁ at optimal q₁*:'
-                  : 'Шаг 2 (5 б.): Рассчитайте прибыль нашей фирмы π₁ при оптимальном q₁*:'}
+                ${isEn ? 'Step 2 (5 pts): Calculate our firm profit π₁ at optimal q₁*:' : 'Шаг 2 (5 б.): Рассчитайте прибыль нашей фирмы π₁ при оптимальном q₁*:'}
               </label>
               <input type="number" step="0.1" id="m2-${slotNum}-num" value="${initPi1}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите число'}"
@@ -582,19 +527,12 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                <text x="${gx(val)}" y="228" fill="#64748b" font-size="9" text-anchor="middle">${val}</text>`;
     });
 
-    // BR1(q2): q1 = (a - mc - q2)/2 -> endpoints (0, a-mc) and ((a-mc)/2, 0)
     html += `<line x1="${gx(0)}" y1="${gy(intercept)}" x2="${gx(halfInt)}" y2="${gy(0)}" stroke="#38bdf8" stroke-width="2.5"/>
              <text x="${gx(halfInt)+4}" y="${gy(0)-4}" fill="#38bdf8" font-size="10.5" font-weight="bold">BR₁</text>`;
-
-    // BR2(q1): q2 = (a - mc - q1)/2 -> endpoints (0, (a-mc)/2) and (a-mc, 0)
     html += `<line x1="${gx(0)}" y1="${gy(halfInt)}" x2="${gx(intercept)}" y2="${gy(0)}" stroke="#f87171" stroke-width="2.5"/>
              <text x="${gx(intercept)+4}" y="${gy(0)-4}" fill="#f87171" font-size="10.5" font-weight="bold">BR₂</text>`;
-
-    // Nash marker (no numeric coordinates revealed!)
     html += `<circle cx="${gx(nashQ)}" cy="${gy(nashQ)}" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1"/>
              <text x="${gx(nashQ)+6}" y="${gy(nashQ)-6}" fill="#34d399" font-size="10" font-weight="bold">Nash</text>`;
-
-    // Active strategy point (q1, q2)
     html += `
       <line x1="${gx(q1)}" y1="${gy(q2)}" x2="${gx(q1)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
       <line x1="55" y1="${gy(q2)}" x2="${gx(q1)}" y2="${gy(q2)}" stroke="#fbbf24" stroke-dasharray="3,3"/>
@@ -617,43 +555,8 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
   render();
 }
 
-function gradeCournot(slotNum, studentId) {
-  const v = getCournotVariant(studentId);
-  const d = window.ExamEngine.getDraft(`task${slotNum}`) || {};
-  const optP = v.a - (v.optQ1 + v.q2);
-  const truePi1 = (optP - v.mc) * v.optQ1;
-
-  let simScore = 0;
-  if (Number(d.a) === v.a) simScore += 2.5;
-  if (Number(d.mc) === v.mc) simScore += 2.5;
-  if (Number(d.q2) === v.q2) simScore += 2.5;
-  if (Number(d.q1) === v.optQ1) simScore += 2.5;
-
-  const userPi = parseFloat(d.numInput);
-  let calcScore = 0;
-  if (!isNaN(userPi) && Math.abs(userPi - truePi1) <= Math.max(2, truePi1 * 0.03)) calcScore = 5;
-  else if (!isNaN(userPi) && Math.abs(userPi - truePi1) <= truePi1 * 0.12) calcScore = 2.5;
-
-  const essayEval = window.ExamEngine.evaluateEssay(
-    d.essay || '',
-    [v.optQ1, truePi1],
-    [['реакц', 'курно', 'нэш', 'reaction', 'cournot', 'nash'], ['конкурент', 'дол', 'выпуск', 'rival', 'output'], ['прибыл', 'цен', 'profit', 'price']],
-    d.pasteCount || 0
-  );
-
-  return {
-    taskName: 'Cournot',
-    score: Math.round((simScore + calcScore + essayEval.score) * 10) / 10,
-    maxScore: 25,
-    breakdown: `Sim:${simScore}/10 (ref q1*=${v.optQ1}) | Pi1:${calcScore}/5 (ref ${truePi1.toFixed(1)}) | Essay:${essayEval.score}/10`,
-    words: essayEval.words,
-    aiRisk: essayEval.aiRisk,
-    essay: d.essay || ''
-  };
-}
-
 // ============================================================================
-// 3. АНТИМОНОПОЛЬНОЕ РЕГУЛИРОВАНИЕ (PRICE CEILING — без цифр внутри треугольников)
+// 3. АНТИМОНОПОЛЬНОЕ РЕГУЛИРОВАНИЕ
 // ============================================================================
 const REG_SCENARIOS = [
   { ru: "Регулирование тарифа региональной теплоэлектроцентрали", en: "Tariff regulation of a regional combined heat and power plant" },
@@ -666,24 +569,14 @@ const REG_SCENARIOS = [
 
 function getRegulationVariant(studentId) {
   const idx = Math.max(0, Number(studentId) || 0);
+  const adv = ADV_IDS.includes(idx);
   const sc = REG_SCENARIOS[idx % REG_SCENARIOS.length];
-  const aPool = [100, 120, 140];
-  const mcPool = [20, 30, 40];
-  const a = aPool[idx % aPool.length];
-  const mc = mcPool[Math.floor(idx / 3) % mcPool.length];
-
-  // Потолок Ph ставим между MC и монопольной ценой Pm, с шагом 5
+  const a = adv ? [115, 125, 135][idx % 3] : [100, 120, 140][idx % 3];
+  const mc = adv ? [15, 25, 35][Math.floor(idx / 3) % 3] : [20, 30, 40][Math.floor(idx / 3) % 3];
   const pm = (a + mc) / 2;
   const ph = mc + 10 + ((idx * 5) % Math.max(10, pm - mc - 10));
-  const qReg = a - ph;
-  const trueCS = 0.5 * (a - ph) * qReg;
 
-  return {
-    id: idx + 1,
-    titleRu: `${idx + 1}. ${sc.ru}`,
-    titleEn: `${idx + 1}. ${sc.en}`,
-    a, mc, ph, qReg, trueCS
-  };
+  return { id: idx + 1, titleRu: `${idx + 1}. ${sc.ru}`, titleEn: `${idx + 1}. ${sc.en}`, a, mc, ph };
 }
 
 function mountRegulation(containerEl, slotNum, studentId, lang) {
@@ -731,7 +624,7 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-sky-400" id="m3r-${slotNum}-val-a">${initA}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m3r-${slotNum}-sl-a" class="retro-range" min="80" max="150" step="10" value="${initA}">
+              <input type="range" id="m3r-${slotNum}-sl-a" class="retro-range" min="80" max="150" step="5" value="${initA}">
             </div>
 
             <div class="retro-box">
@@ -740,7 +633,7 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-emerald-400" id="m3r-${slotNum}-val-mc">${initMc}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m3r-${slotNum}-sl-mc" class="retro-range" min="10" max="50" step="10" value="${initMc}">
+              <input type="range" id="m3r-${slotNum}-sl-mc" class="retro-range" min="10" max="50" step="5" value="${initMc}">
             </div>
 
             <div class="retro-box border-amber-500/30">
@@ -797,9 +690,7 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn
-                  ? 'Step 2 (5 pts): Calculate Consumer Surplus (CS) using axis coordinates:'
-                  : 'Шаг 2 (5 б.): Вычислите излишек потребителя (CS) по координатам на осях:'}
+                ${isEn ? 'Step 2 (5 pts): Calculate Consumer Surplus (CS) using axis coordinates:' : 'Шаг 2 (5 б.): Вычислите излишек потребителя (CS) по координатам на осях:'}
               </label>
               <input type="number" step="0.1" id="m3r-${slotNum}-num" value="${initCs}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите число'}"
@@ -869,27 +760,21 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
                <text x="48" y="${gy(val)+4}" fill="#64748b" font-size="9" text-anchor="end">${val}</text>`;
     });
 
-    // Welfare polygons WITHOUT numeric values inside!
     if (qSup > 0) {
       const pEff = Math.max(ph, pDemandAtQ);
-      // Blue CS area
       html += `<polygon points="${gx(0)},${gy(a)} ${gx(0)},${gy(pEff)} ${gx(qSup)},${gy(pEff)}" fill="rgba(56, 189, 248, 0.35)"/>`;
-      // Green PS rectangle
       if (pEff > mc) {
         html += `<rect x="${gx(0)}" y="${gy(pEff)}" width="${gx(qSup)-gx(0)}" height="${gy(mc)-gy(pEff)}" fill="rgba(52, 211, 153, 0.32)"/>`;
       }
-      // Red DWL triangle
       if (qSup < qc && pEff > mc) {
         html += `<polygon points="${gx(qSup)},${gy(pEff)} ${gx(qSup)},${gy(mc)} ${gx(qc)},${gy(mc)}" fill="rgba(239, 68, 68, 0.42)"/>`;
       }
     }
 
-    // Demand, MC, and Ph lines
     html += `<line x1="${gx(0)}" y1="${gy(a)}" x2="${gx(a)}" y2="${gy(0)}" stroke="#38bdf8" stroke-width="2.5"/>`;
     html += `<line x1="55" y1="${gy(mc)}" x2="510" y2="${gy(mc)}" stroke="#34d399" stroke-width="2.5"/>`;
     html += `<line x1="55" y1="${gy(ph)}" x2="510" y2="${gy(ph)}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,3"/>`;
 
-    // Axis coordinate callouts so student can calculate triangle areas cleanly!
     html += `<text x="48" y="${gy(a)+4}" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="end">a=${a}</text>`;
     html += `<text x="48" y="${gy(ph)+4}" fill="#fbbf24" font-size="9.5" font-weight="bold" text-anchor="end">Ph=${ph}</text>`;
     html += `<text x="48" y="${gy(mc)+4}" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="end">MC=${mc}</text>`;
@@ -916,40 +801,8 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
   render();
 }
 
-function gradeRegulation(slotNum, studentId) {
-  const v = getRegulationVariant(studentId);
-  const d = window.ExamEngine.getDraft(`task${slotNum}`) || {};
-
-  let simScore = 0;
-  if (Number(d.a) === v.a) simScore += 3;
-  if (Number(d.mc) === v.mc) simScore += 3;
-  if (Number(d.ph) === v.ph) simScore += 4;
-
-  const userCS = parseFloat(d.numInput);
-  let calcScore = 0;
-  if (!isNaN(userCS) && Math.abs(userCS - v.trueCS) <= Math.max(2, v.trueCS * 0.03)) calcScore = 5;
-  else if (!isNaN(userCS) && Math.abs(userCS - v.trueCS) <= v.trueCS * 0.12) calcScore = 2.5;
-
-  const essayEval = window.ExamEngine.evaluateEssay(
-    d.essay || '',
-    [v.qReg, v.trueCS],
-    [['потолок', 'регулир', 'цен', 'ceiling', 'price', 'cap'], ['выпуск', 'дефицит', 'output'], ['излиш', 'потребител', 'потер', 'surplus', 'dwl']],
-    d.pasteCount || 0
-  );
-
-  return {
-    taskName: 'Regulation',
-    score: Math.round((simScore + calcScore + essayEval.score) * 10) / 10,
-    maxScore: 25,
-    breakdown: `Sim:${simScore}/10 | CS:${calcScore}/5 (ref ${v.trueCS.toFixed(1)}) | Essay:${essayEval.score}/10`,
-    words: essayEval.words,
-    aiRisk: essayEval.aiRisk,
-    essay: d.essay || ''
-  };
-}
-
 // ============================================================================
-// 4. ПРЕДЕЛЬНЫЙ ПРОДУКТ ТРУДА (MPL — без подсказок в таблице и без подсветки)
+// 4. ПРЕДЕЛЬНЫЙ ПРОДУКТ ТРУДА (MPL)
 // ============================================================================
 const MPL_SCENARIOS = [
   { ru: "Кофейня в бизнес-центре (бариста на одной эспрессо-машине)", en: "Business-center coffee shop (baristas sharing one espresso machine)" },
@@ -969,29 +822,14 @@ const MPL_SCHEDULES = [
 
 function getMplVariant(studentId) {
   const idx = Math.max(0, Number(studentId) || 0);
+  const adv = ADV_IDS.includes(idx);
   const sc = MPL_SCENARIOS[idx % MPL_SCENARIOS.length];
   const qArr = MPL_SCHEDULES[idx % MPL_SCHEDULES.length];
-  const pPool = [10, 15, 20, 25];
-  const p = pPool[Math.floor(idx / 4) % pPool.length];
+  const p = adv ? [13, 17, 19, 23][Math.floor(idx / 4) % 4] : [10, 15, 20, 25][Math.floor(idx / 4) % 4];
+  const targetL = 3 + (idx % 3);
+  const w = Math.round((((qArr[targetL] - qArr[targetL - 1]) + (qArr[targetL + 1] - qArr[targetL])) / 2) * p);
 
-  // Выбираем зарплату W так, чтобы остановка найма приходилась на L = 3, 4 или 5
-  const targetL = 3 + (idx % 3); // 3, 4 или 5
-  const mplAtTarget = qArr[targetL] - qArr[targetL - 1];
-  const mplNext = qArr[targetL + 1] - qArr[targetL];
-  const w = Math.round(((mplAtTarget + mplNext) / 2) * p);
-
-  let totalProfitAdd = 0;
-  for (let l = 1; l <= targetL; l++) {
-    const mpl = qArr[l] - qArr[l - 1];
-    totalProfitAdd += (p * mpl - w);
-  }
-
-  return {
-    id: idx + 1,
-    titleRu: `${idx + 1}. ${sc.ru}`,
-    titleEn: `${idx + 1}. ${sc.en}`,
-    qArr, p, w, optL: targetL, trueProfit: totalProfitAdd
-  };
+  return { id: idx + 1, titleRu: `${idx + 1}. ${sc.ru}`, titleEn: `${idx + 1}. ${sc.en}`, qArr, p, w };
 }
 
 function mountMpl(containerEl, slotNum, studentId, lang) {
@@ -1029,7 +867,6 @@ function mountMpl(containerEl, slotNum, studentId, lang) {
             </div>
           </div>
 
-          <!-- Clean table WITHOUT MPL / VMPL columns and WITHOUT active-row highlight -->
           <div class="bg-[#0e1015] border border-slate-800 rounded-lg overflow-hidden text-xs mb-3">
             <table class="w-full text-center">
               <thead class="bg-[#161a23] text-slate-400 text-[10px] uppercase">
@@ -1109,9 +946,7 @@ function mountMpl(containerEl, slotNum, studentId, lang) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn
-                  ? 'Step 2 (5 pts): Calculate maximum net operating profit (TR − W·L*):'
-                  : 'Шаг 2 (5 б.): Рассчитайте максимальную операционную прибыль (TR − W·L*):'}
+                ${isEn ? 'Step 2 (5 pts): Calculate maximum net operating profit (TR − W·L*):' : 'Шаг 2 (5 б.): Рассчитайте максимальную операционную прибыль (TR − W·L*):'}
               </label>
               <input type="number" step="1" id="m4l-${slotNum}-num" value="${initProfit}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите число'}"
@@ -1209,44 +1044,6 @@ function mountMpl(containerEl, slotNum, studentId, lang) {
   render();
 }
 
-function gradeMpl(slotNum, studentId) {
-  const v = getMplVariant(studentId);
-  const d = window.ExamEngine.getDraft(`task${slotNum}`) || {};
-  const decs = d.decisions || {};
-
-  let tableHits = 0;
-  for (let l = 1; l <= 6; l++) {
-    const expected = l <= v.optL ? 'HIRE' : 'SKIP';
-    if (decs[l] === expected) tableHits++;
-  }
-  const simScore = Math.round(((tableHits / 6) * 6 + (Number(d.optL) === v.optL ? 4 : 0)) * 10) / 10;
-
-  const userProf = parseFloat(d.numInput);
-  let calcScore = 0;
-  if (!isNaN(userProf) && Math.abs(userProf - v.trueProfit) <= Math.max(2, v.trueProfit * 0.03)) calcScore = 5;
-  else if (!isNaN(userProf) && Math.abs(userProf - v.trueProfit) <= v.trueProfit * 0.12) calcScore = 2.5;
-
-  const essayEval = window.ExamEngine.evaluateEssay(
-    d.essay || '',
-    [v.optL, v.trueProfit],
-    [['предельн', 'продукт', 'mpl', 'vmpl', 'marginal'], ['зарплат', 'выручк', 'wage', 'revenue'], ['работник', 'найм', 'worker', 'hire']],
-    d.pasteCount || 0
-  );
-
-  return {
-    taskName: 'MPL',
-    score: Math.round((simScore + calcScore + essayEval.score) * 10) / 10,
-    maxScore: 25,
-    breakdown: `Table&L*:${simScore}/10 (ref L*=${v.optL}) | Profit:${calcScore}/5 (ref ${v.trueProfit}) | Essay:${essayEval.score}/10`,
-    words: essayEval.words,
-    aiRisk: essayEval.aiRisk,
-    essay: d.essay || ''
-  };
-}
-
-// ============================================================================
-// ЕДИНЫЙ ДИСПЕТЧЕР МИКРО-ЗАДАНИЙ (НАЗНАЧАЕТ 2 РАЗНЫЕ ЗАДАЧИ ИЗ 4)
-// ============================================================================
 function mountMicroSlot(slotNum, containerEl, studentId, lang) {
   const pair = getStudentMicroPair(studentId);
   const taskType = pair[slotNum - 1];
@@ -1256,16 +1053,4 @@ function mountMicroSlot(slotNum, containerEl, studentId, lang) {
   else mountMpl(containerEl, slotNum, studentId, lang);
 }
 
-function gradeMicroSlot(slotNum, studentId) {
-  const pair = getStudentMicroPair(studentId);
-  const taskType = pair[slotNum - 1];
-  if (taskType === 'monopoly') return gradeMonopoly(slotNum, studentId);
-  if (taskType === 'cournot') return gradeCournot(slotNum, studentId);
-  if (taskType === 'regulation') return gradeRegulation(slotNum, studentId);
-  return gradeMpl(slotNum, studentId);
-}
-
-window.MicroTasks = {
-  mountMicroSlot,
-  gradeMicroSlot
-};
+window.MicroTasks = { mountMicroSlot };
