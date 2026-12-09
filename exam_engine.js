@@ -7,7 +7,7 @@
  * - Отправка сырых черновиков на серверную проверку в Google Apps Script
  */
 
-const EXAM_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
+const EXAM_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQQJhPVp3LaECyqpb8tNnMQuMCLaUcKxChiDQFJbp3KoBLylw15XRN-MUH-Hvb71833A/exec";
 const EXAM_DURATION_MS = 50 * 60 * 1000;
 const EXAM_STORAGE_KEY = "almau_econ_final_2026_v3";
 const EXAM_PENALTY_3_LEAVES = 15;
