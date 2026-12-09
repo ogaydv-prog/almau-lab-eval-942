@@ -18,7 +18,6 @@
 </head>
 <body class="p-3 md:p-4">
 
-    <!-- Top Unified Exam Bar -->
     <header class="max-w-7xl mx-auto mb-3 bg-[#14171f] border border-slate-700/80 rounded-xl p-3 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-800">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -34,7 +33,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <!-- Language Switcher RU / EN -->
                 <div class="inline-flex rounded-lg border border-slate-700 bg-[#0d0f14] p-0.5 font-mono text-[11px]">
                     <button type="button" id="lang-ru" class="px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950 transition cursor-pointer">RU</button>
                     <button type="button" id="lang-en" class="px-2 py-0.5 rounded-md font-bold text-slate-400 hover:text-white transition cursor-pointer">EN</button>
@@ -49,12 +47,11 @@
                 </span>
 
                 <span id="global-progress-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">
-                    Готово: 0/4
+                    Заполнено: 0/4
                 </span>
             </div>
         </div>
 
-        <!-- Internal Tab Switcher (No page reloads!) -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5">
             <div class="flex flex-wrap gap-1.5" id="exam-tabs">
                 <button type="button" data-tab="1" class="tab-btn px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20 cursor-pointer">
@@ -76,7 +73,6 @@
         </div>
     </header>
 
-    <!-- Dynamic Task Container -->
     <main id="exam-workspace" class="max-w-7xl mx-auto">
         <div id="task-pane-1" class="task-pane"></div>
         <div id="task-pane-2" class="task-pane hidden"></div>
@@ -84,7 +80,6 @@
         <div id="task-pane-4" class="task-pane hidden"></div>
     </main>
 
-    <!-- Unified Single Submission Footer -->
     <footer class="max-w-7xl mx-auto mt-4 bg-[#14171f] border border-emerald-500/35 rounded-xl p-3.5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-3">
         <div class="text-xs text-slate-300">
             <span id="ui-final-hint" class="font-semibold text-amber-300 block">
@@ -98,8 +93,8 @@
         </button>
     </footer>
 
-    <!-- Modular Scripts -->
     <script src="micro_tasks.js"></script>
+    <script src="macro_tasks.js"></script>
     <script src="exam_engine.js"></script>
 </body>
 </html>
