@@ -1,12 +1,13 @@
 /**
  * Клиентский модуль макроэкономических заданий (RU / EN)
- * Содержит только интерфейс, графики, диаграмму Санки и сбор ответов студента.
- * Эталонные расчёты и выставление баллов выполняются на сервере в Google Apps Script.
+ * Волна 1 (ID 1..42): базовые сценарии.
+ * Волна 2 (ID >= 43 и ID 0 ТЕСТ): комбинированные шоки AD + SRAS + LRAS без подсказок на табло.
  */
 
-const MACRO_ADV_IDS = [11, 29, 44, 83, 89, 90];
+const MACRO_ADV_IDS = [11, 13, 18, 19, 27, 29, 44, 53, 54, 65, 66, 71, 79, 81, 83, 89, 90];
 
-const ADAS_SCENARIOS = [
+// Волна 1 (ID 1..42) — сохранено без изменений для корректного пересчёта утренних групп
+const ADAS_SCENARIOS_W1 = [
   {
     type: 'demand_g', mpc: 0.75, dG: 40, dC: 0, dI: 40, dNX: -40, dSRAS: 0, dLRAS: 0,
     ru: "Правительство увеличивает госзакупки на 40 млрд ₸ при предельной склонности к потреблению MPC = 0.75. Одновременно автономные инвестиции растут на 40 млрд ₸, а чистый экспорт снижается на 40 млрд ₸. Краткосрочные издержки и потенциал экономики неизменны.",
@@ -54,34 +55,88 @@ const ADAS_SCENARIOS = [
   }
 ];
 
+// Волна 2 (ID >= 43 и ТЕСТ 0): только тексты без числовых подсказок в коде!
+// В каждом сценарии задействованы минимум 2–3 кривые, а направление сдвига нужно определить по смыслу.
+const ADAS_TEXTS_W2 = [
+  {
+    ru: "Государство увеличивает закупки на 40 млрд ₸ (MPC = 0.75), при этом чистый экспорт снижается на 60 млрд ₸. Одновременно удорожание энергоносителей повышает краткосрочные издержки фирм на 10 ценовых пунктов, а ввод новых производственных мощностей расширяет потенциал экономики (Yₙ) на 120 млрд ₸.",
+    en: "Government purchases rise by 40 bln ₸ (MPC = 0.75), while net exports fall by 60 bln ₸. Simultaneously, higher energy tariffs raise short-run firm costs by 10 price index points, and new industrial capacity expands potential output (Yₙ) by 120 bln ₸."
+  },
+  {
+    ru: "При MPC = 0.80 госзакупки сокращаются на 30 млрд ₸, а автономные инвестиции растут на 50 млрд ₸. В то же время временное удешевление импортного сырья снижает краткосрочные издержки на 8 ценовых пунктов, а отток квалифицированных кадров уменьшает потенциал экономики (Yₙ) на 100 млрд ₸.",
+    en: "With MPC = 0.80, government purchases are cut by 30 bln ₸ while autonomous investment rises by 50 bln ₸. Meanwhile, cheaper imported raw materials lower short-run costs by 8 price index points, and skilled labor outflow reduces potential output (Yₙ) by 100 bln ₸."
+  },
+  {
+    ru: "Правительство наращивает инфраструктурные госзакупки на 60 млрд ₸ (MPC = 0.50), однако рост ставок сжимает автономное потребление на 40 млрд ₸. Одновременно рост минимальной зарплаты увеличивает издержки фирм на 12 ценовых пунктов, а цифровизация логистики повышает долгосрочный потенциал (Yₙ) на 160 млрд ₸.",
+    en: "The government raises infrastructure purchases by 60 bln ₸ (MPC = 0.50), though higher rates compress autonomous consumption by 40 bln ₸. Simultaneously, minimum-wage hikes raise firm costs by 12 price index points, while logistics digitalization lifts long-run potential (Yₙ) by 160 bln ₸."
+  },
+  {
+    ru: "Бюджетные расходы сокращаются на 40 млрд ₸ (MPC = 0.75), но ослабление нацвалюты увеличивает чистый экспорт на 80 млрд ₸. Параллельно введение налоговых льгот на сырьё снижает краткосрочные издержки на 6 ценовых пунктов, а истощение месторождений сокращает потенциал (Yₙ) на 140 млрд ₸.",
+    en: "Fiscal purchases fall by 40 bln ₸ (MPC = 0.75), but currency depreciation boosts net exports by 80 bln ₸. In parallel, raw-material tax relief lowers short-run costs by 6 price index points, while resource depletion cuts potential output (Yₙ) by 140 bln ₸."
+  },
+  {
+    ru: "Госзакупки расширяются на 50 млрд ₸ (MPC = 0.80), а автономное потребление падает на 90 млрд ₸. Одновременно логистические сбои увеличивают краткосрочные издержки производства на 14 ценовых пунктов, а модернизация энергосетей увеличивает потенциал (Yₙ) на 80 млрд ₸.",
+    en: "Government purchases expand by 50 bln ₸ (MPC = 0.80) while autonomous consumption drops by 90 bln ₸. Simultaneously, supply-chain disruptions raise short-run production costs by 14 price index points, and grid modernization expands potential output (Yₙ) by 80 bln ₸."
+  },
+  {
+    ru: "При MPC = 0.50 госзакупки уменьшаются на 80 млрд ₸, а автономные инвестиции увеличиваются на 60 млрд ₸. В краткосрочном периоде субсидирование тарифов снижает издержки фирм на 10 ценовых пунктов, а приток инженерных кадров расширяет потенциал (Yₙ) на 200 млрд ₸.",
+    en: "With MPC = 0.50, government purchases decrease by 80 bln ₸ while autonomous investment increases by 60 bln ₸. In the short run, tariff subsidies reduce firm costs by 10 price index points, and engineering inflows expand potential output (Yₙ) by 200 bln ₸."
+  }
+];
+
+function isWave2(studentId) {
+  const sid = Number(studentId) || 0;
+  return sid === 0 || sid >= 43;
+}
+
 function getAdAsVariant(studentId) {
   const sid = Number(studentId) || 0;
-  const idx = Math.max(0, sid - 1);
+
+  if (!isWave2(sid)) {
+    const idx = Math.max(0, sid - 1);
+    const adv = MACRO_ADV_IDS.includes(sid);
+    const base = adv ? ADAS_SCENARIOS_W1[7 + (idx % 2)] : ADAS_SCENARIOS_W1[idx % ADAS_SCENARIOS_W1.length];
+    const scaleShift = ((Math.floor(idx / ADAS_SCENARIOS_W1.length) % 3) - 1) * 40;
+
+    const extraRu = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
+      ? ` Дополнительно автономное потребление изменилось на ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
+      : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
+      ? ` Поправка к изменению потенциала Yₙ: ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
+      : scaleShift !== 0 && base.type === 'supply_sr'
+      ? ` Дополнительная корректировка издержек: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} п.`
+      : '';
+
+    const extraEn = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
+      ? ` Additionally, autonomous consumption shifted by ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
+      : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
+      ? ` Additional potential Yₙ adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
+      : scaleShift !== 0 && base.type === 'supply_sr'
+      ? ` Additional cost adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} pts.`
+      : '';
+
+    return { id: idx + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
+  }
+
+  // Волна 2 (ID >= 43 и ТЕСТ 0)
+  const wIdx = sid === 0 ? 0 : (sid - 43);
   const adv = MACRO_ADV_IDS.includes(sid);
-  const base = adv ? ADAS_SCENARIOS[7 + (idx % 2)] : ADAS_SCENARIOS[idx % ADAS_SCENARIOS.length];
-  const scaleShift = ((Math.floor(idx / ADAS_SCENARIOS.length) % 3) - 1) * 40;
+  const scIdx = adv ? (4 + (wIdx % 2)) : (wIdx % ADAS_TEXTS_W2.length);
+  const base = ADAS_TEXTS_W2[scIdx];
+  const cShift = ((Math.floor(wIdx / ADAS_TEXTS_W2.length) % 3) - 1) * 40;
 
-  const extraRu = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
-    ? ` Дополнительно автономное потребление изменилось на ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
-    : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
-    ? ` Поправка к изменению потенциала Yₙ: ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
-    : scaleShift !== 0 && base.type === 'supply_sr'
-    ? ` Дополнительная корректировка издержек: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} п.`
+  const extraRu = cShift !== 0
+    ? ` Дополнительно автономное потребление изменилось на ${cShift > 0 ? '+' : ''}${cShift} млрд ₸.`
+    : '';
+  const extraEn = cShift !== 0
+    ? ` Additionally, autonomous consumption shifted by ${cShift > 0 ? '+' : ''}${cShift} bln ₸.`
     : '';
 
-  const extraEn = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
-    ? ` Additionally, autonomous consumption shifted by ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
-    : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
-    ? ` Additional potential Yₙ adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
-    : scaleShift !== 0 && base.type === 'supply_sr'
-    ? ` Additional cost adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} pts.`
-    : '';
-
-  return { id: idx + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
+  return { id: sid === 0 ? 100 : (sid + 100), textRu: base.ru + extraRu, textEn: base.en + extraEn };
 }
 
 function mountAdAsTask(containerEl, studentId, lang = 'ru') {
   const v = getAdAsVariant(studentId);
+  const w2 = isWave2(studentId);
   const isEn = lang === 'en';
   const saved = (window.ExamEngine && window.ExamEngine.getDraft('task3')) || {};
 
@@ -111,8 +166,8 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
             <p class="text-slate-200 mb-2">${isEn ? v.textEn : v.textRu}</p>
             <div class="text-[11px] text-amber-300/90 font-mono bg-[#151922] p-2 rounded border border-slate-800">
               ${isEn
-                ? 'Determine which curve(s) shift and by how much (apply multiplier only to G), then set the exact values on the sliders.'
-                : 'Определите, какая кривая (или кривые) сдвигается и на какую величину (мультипликатор — только для G), и выставите точные значения.'}
+                ? 'Determine which curves shift, in which direction (+ or −), and by how much (apply multiplier only to G).'
+                : 'Определите, какие кривые сдвигаются, в какую сторону (+ или −) и на какую величину (мультипликатор — только для G).'}
             </div>
           </div>
 
@@ -128,7 +183,7 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
 
             <div class="retro-box border-emerald-500/30">
               <div class="flex justify-between mb-1">
-                <span class="font-semibold text-emerald-300">${isEn ? '2. Short-Run Supply Shift ΔSRAS (price pts):' : '2. Сдвиг краткосрочной SRAS (ценовые п.):'}</span>
+                <span class="font-semibold text-emerald-300">${isEn ? '2. Short-Run Cost/Supply Shift ΔSRAS (pts):' : '2. Сдвиг издержек / SRAS (ценовые п.):'}</span>
                 <span class="mono font-bold text-emerald-400" id="m3-val-sras">${initDsras}</span>
               </div>
               <div class="retro-ticks"></div>
@@ -137,7 +192,7 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
 
             <div class="retro-box border-amber-500/30">
               <div class="flex justify-between mb-1">
-                <span class="font-semibold text-amber-300">${isEn ? '3. Long-Run Potential Shift ΔLRAS (bln ₸):' : '3. Сдвиг долгосрочной LRAS (потенциал Yₙ, млрд ₸):'}</span>
+                <span class="font-semibold text-amber-300">${isEn ? '3. Long-Run Potential Shift ΔLRAS (bln ₸):' : '3. Сдвиг потенциала Yₙ / LRAS (млрд ₸):'}</span>
                 <span class="mono font-bold text-amber-400" id="m3-val-lras">${initDlras}</span>
               </div>
               <div class="retro-ticks"></div>
@@ -167,11 +222,11 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
           <div class="grid grid-cols-3 gap-2.5 mt-2.5 text-center">
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
               <div class="text-[10px] text-slate-400 uppercase">${isEn ? 'Equilibrium Output Y*' : 'Равновесный выпуск Y*'}</div>
-              <div class="mono text-sm font-bold text-sky-400" id="m3-kpi-y">2000</div>
+              <div class="mono text-sm font-bold text-sky-400" id="m3-kpi-y">—</div>
             </div>
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
               <div class="text-[10px] text-slate-400 uppercase">${isEn ? 'Price Level P*' : 'Уровень цен P*'}</div>
-              <div class="mono text-sm font-bold text-emerald-300" id="m3-kpi-p">100</div>
+              <div class="mono text-sm font-bold text-emerald-300" id="m3-kpi-p">—</div>
             </div>
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
               <div class="text-[10px] text-slate-400 uppercase">${isEn ? 'Potential GDP Yₙ' : 'Потенциал ВВП Yₙ'}</div>
@@ -186,14 +241,14 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
               ${isEn ? 'Student Answer — Task 3 (25 pts):' : 'Ответ по Заданию 3 (25 баллов):'}
             </span>
             <span class="text-[11px] text-sky-300 font-semibold">
-              ${isEn ? 'Step 1 (10 pts): Shift the correct curve(s) on the sliders' : 'Шаг 1 (10 б.): Сдвиньте нужную кривую (кривые) ползунками'}
+              ${isEn ? 'Step 1 (10 pts): Shift the correct curves on the sliders' : 'Шаг 1 (10 б.): Сдвиньте нужные кривые ползунками'}
             </span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn ? 'Step 2 (5 pts): Enter resulting equilibrium output Y* (bln ₸):' : 'Шаг 2 (5 б.): Введите итоговый равновесный выпуск Y* (млрд ₸):'}
+                ${isEn ? 'Step 2 (5 pts): Calculate resulting equilibrium output Y* (bln ₸):' : 'Шаг 2 (5 б.): Рассчитайте итоговый равновесный выпуск Y* (млрд ₸):'}
               </label>
               <input type="number" step="1" id="m3-input-y" value="${initYInput}"
                      placeholder="${isEn ? 'e.g., 2120' : 'Например: 2120'}"
@@ -208,7 +263,7 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
                 <span id="m3-word-badge" class="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700">0</span>
               </div>
               <textarea id="m3-essay"
-                        placeholder="${isEn ? 'Explain which curve shifted, why, and how output and prices reacted (30–50 words)...' : 'Объясните, какая кривая сдвинулась, почему и как изменились выпуск и уровень цен (30–50 слов)...'}"
+                        placeholder="${isEn ? 'Explain which curves shifted, why, and how output and prices reacted (30–50 words)...' : 'Объясните, какие кривые сдвинулись, почему и как изменились выпуск и уровень цен (30–50 слов)...'}"
                         class="w-full h-24 resize-none overflow-y-auto bg-[#161a23] border border-slate-700 rounded-lg p-2 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-sky-400">${initEssay}</textarea>
             </div>
           </div>
@@ -246,8 +301,9 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
     const eqY = 2000 + (dAD + dLRAS - 20 * dSRAS) / 2;
     const eqP = 100 + (dAD - (eqY - 2000)) / 20;
 
-    document.getElementById('m3-kpi-y').textContent = Math.round(eqY);
-    document.getElementById('m3-kpi-p').textContent = Math.round(eqP);
+    // Для Волны 2 скрываем готовые цифры Y* и P* с экрана, чтобы не списывали с карточки
+    document.getElementById('m3-kpi-y').textContent = w2 ? '•••' : Math.round(eqY);
+    document.getElementById('m3-kpi-p').textContent = w2 ? '•••' : Math.round(eqP);
     document.getElementById('m3-kpi-yn').textContent = Math.round(yn);
 
     const minY = 1200, maxY = 2800;
@@ -396,6 +452,7 @@ function getMonetaryVariant(studentId) {
 
 function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
   const v = getMonetaryVariant(studentId);
+  const w2 = isWave2(studentId);
   const isEn = lang === 'en';
   const saved = (window.ExamEngine && window.ExamEngine.getDraft('task4')) || {};
 
@@ -495,7 +552,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn ? `Step 2 (5 pts): Enter total broad money aggregate ${v.targetAgg} (${v.unitEn}):` : `Шаг 2 (5 б.): Введите итоговую величину агрегата ${v.targetAgg} (${v.unit}):`}
+                ${isEn ? `Step 2 (5 pts): Calculate total broad money aggregate ${v.targetAgg} (${v.unitEn}):` : `Шаг 2 (5 б.): Рассчитайте итоговую величину агрегата ${v.targetAgg} (${v.unit}):`}
               </label>
               <input type="number" step="1" id="m4-input-agg" value="${initNum}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите числовое значение'}"
@@ -552,10 +609,11 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
     const totM2 = totM1 + addM2;
     const totM3 = totM2 + addM3;
 
-    document.getElementById('m4-tot-m0').textContent = totM0;
-    document.getElementById('m4-tot-m1').textContent = totM1;
-    document.getElementById('m4-tot-m2').textContent = totM2;
-    document.getElementById('m4-tot-m3').textContent = totM3;
+    // Для Волны 2 скрываем итоговые суммы сверху и под узлами Санки
+    document.getElementById('m4-tot-m0').textContent = w2 ? '•••' : totM0;
+    document.getElementById('m4-tot-m1').textContent = w2 ? '•••' : totM1;
+    document.getElementById('m4-tot-m2').textContent = w2 ? '•••' : totM2;
+    document.getElementById('m4-tot-m3').textContent = w2 ? '•••' : totM3;
 
     const svg = document.getElementById('m4-svg');
     const maxV = Math.max(100, totM3);
@@ -595,7 +653,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
     Object.entries(nodes).forEach(([k, n]) => {
       html += `<rect x="${n.x - 16}" y="${n.y - 22}" width="32" height="44" rx="6" fill="${n.col}" stroke="#f8fafc" stroke-width="1.5"/>
                <text x="${n.x}" y="${n.y - 27}" fill="${n.col}" font-size="11" font-weight="bold" text-anchor="middle">${k}</text>
-               <text x="${n.x}" y="${n.y + 34}" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">${n.val}</text>`;
+               <text x="${n.x}" y="${n.y + 34}" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">${w2 ? '' : n.val}</text>`;
     });
 
     svg.innerHTML = html;
