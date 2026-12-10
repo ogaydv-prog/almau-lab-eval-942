@@ -1,7 +1,7 @@
 /**
  * Клиентский модуль микроэкономических заданий (RU / EN)
- * Содержит только интерфейс, графики и сбор ответов студента.
- * Эталонные расчёты и выставление баллов выполняются на сервере в Google Apps Script.
+ * Волна 1 (ID 1..42): базовый интерфейс.
+ * Волна 2 (ID >= 43 и ТЕСТ 0): расширенный список ADV_IDS + скрыты прямые маркеры Qc/Nash на графике.
  */
 
 const MICRO_TICKET_PAIRS = [
@@ -13,7 +13,12 @@ const MICRO_TICKET_PAIRS = [
   ['regulation', 'mpl']
 ];
 
-const ADV_IDS = [11, 29, 44, 83, 89, 90];
+const ADV_IDS = [11, 13, 18, 19, 27, 29, 44, 53, 54, 65, 66, 71, 79, 81, 83, 89, 90];
+
+function isMicroWave2(studentId) {
+  const sid = Number(studentId) || 0;
+  return sid === 0 || sid >= 43;
+}
 
 function getStudentMicroPair(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
@@ -65,6 +70,7 @@ function getMonopolyVariant(studentId) {
 
 function mountMonopoly(containerEl, slotNum, studentId, lang) {
   const v = getMonopolyVariant(studentId);
+  const w2 = isMicroWave2(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
   const saved = window.ExamEngine.getDraft(draftKey) || {};
@@ -281,7 +287,9 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
       const qc = Math.max(0, a - mc);
       if (q < qc && p > mc) {
         html += `<polygon points="${gx(q)},${gy(p)} ${gx(q)},${gy(mc)} ${gx(qc)},${gy(mc)}" fill="rgba(239, 68, 68, 0.42)"/>`;
-        html += `<text x="${gx(qc)}" y="228" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">Qc=${qc}</text>`;
+        if (!w2) {
+          html += `<text x="${gx(qc)}" y="228" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">Qc=${qc}</text>`;
+        }
       }
       html += `
         <line x1="${gx(q)}" y1="${gy(p)}" x2="${gx(q)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
@@ -334,6 +342,7 @@ function getCournotVariant(studentId) {
 
 function mountCournot(containerEl, slotNum, studentId, lang) {
   const v = getCournotVariant(studentId);
+  const w2 = isMicroWave2(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
   const saved = window.ExamEngine.getDraft(draftKey) || {};
@@ -531,8 +540,10 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
              <text x="${gx(halfInt)+4}" y="${gy(0)-4}" fill="#38bdf8" font-size="10.5" font-weight="bold">BR₁</text>`;
     html += `<line x1="${gx(0)}" y1="${gy(halfInt)}" x2="${gx(intercept)}" y2="${gy(0)}" stroke="#f87171" stroke-width="2.5"/>
              <text x="${gx(intercept)+4}" y="${gy(0)-4}" fill="#f87171" font-size="10.5" font-weight="bold">BR₂</text>`;
-    html += `<circle cx="${gx(nashQ)}" cy="${gy(nashQ)}" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1"/>
-             <text x="${gx(nashQ)+6}" y="${gy(nashQ)-6}" fill="#34d399" font-size="10" font-weight="bold">Nash</text>`;
+    if (!w2) {
+      html += `<circle cx="${gx(nashQ)}" cy="${gy(nashQ)}" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1"/>
+               <text x="${gx(nashQ)+6}" y="${gy(nashQ)-6}" fill="#34d399" font-size="10" font-weight="bold">Nash</text>`;
+    }
     html += `
       <line x1="${gx(q1)}" y1="${gy(q2)}" x2="${gx(q1)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
       <line x1="55" y1="${gy(q2)}" x2="${gx(q1)}" y2="${gy(q2)}" stroke="#fbbf24" stroke-dasharray="3,3"/>
@@ -581,6 +592,7 @@ function getRegulationVariant(studentId) {
 
 function mountRegulation(containerEl, slotNum, studentId, lang) {
   const v = getRegulationVariant(studentId);
+  const w2 = isMicroWave2(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
   const saved = window.ExamEngine.getDraft(draftKey) || {};
@@ -742,8 +754,8 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
     const qSup = ph >= pm ? qm : (ph >= mc ? (a - ph) : 0);
     const pDemandAtQ = a - qSup;
 
-    document.getElementById(`m3r-${slotNum}-kpi-q`).textContent = qSup.toFixed(0);
-    document.getElementById(`m3r-${slotNum}-kpi-qc`).textContent = qc.toFixed(0);
+    document.getElementById(`m3r-${slotNum}-kpi-q`).textContent = w2 ? '•••' : qSup.toFixed(0);
+    document.getElementById(`m3r-${slotNum}-kpi-qc`).textContent = w2 ? '•••' : qc.toFixed(0);
 
     const maxQ = 150, maxP = 160;
     const gx = val => 55 + (val / maxQ) * 455;
@@ -781,9 +793,13 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
 
     if (qSup > 0) {
       html += `<line x1="${gx(qSup)}" y1="${gy(pDemandAtQ)}" x2="${gx(qSup)}" y2="215" stroke="#38bdf8" stroke-dasharray="3,3"/>`;
-      html += `<text x="${gx(qSup)}" y="228" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">Q=${qSup}</text>`;
+      if (!w2) {
+        html += `<text x="${gx(qSup)}" y="228" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">Q=${qSup}</text>`;
+      }
     }
-    html += `<text x="${gx(qc)}" y="228" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">Qc=${qc}</text>`;
+    if (!w2) {
+      html += `<text x="${gx(qc)}" y="228" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">Qc=${qc}</text>`;
+    }
 
     document.getElementById(`m3r-${slotNum}-svg`).innerHTML = html;
     sync();
@@ -834,6 +850,7 @@ function getMplVariant(studentId) {
 
 function mountMpl(containerEl, slotNum, studentId, lang) {
   const v = getMplVariant(studentId);
+  const w2 = isMicroWave2(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
   const saved = window.ExamEngine.getDraft(draftKey) || {};
@@ -989,7 +1006,7 @@ function mountMpl(containerEl, slotNum, studentId, lang) {
     document.getElementById(`m4l-${slotNum}-val-l`).textContent = lVal;
     const qCur = v.qArr[lVal] || 0;
     document.getElementById(`m4l-${slotNum}-kpi-q`).textContent = qCur;
-    document.getElementById(`m4l-${slotNum}-kpi-tr`).textContent = qCur * v.p;
+    document.getElementById(`m4l-${slotNum}-kpi-tr`).textContent = w2 ? '•••' : (qCur * v.p);
 
     const maxQ = Math.max(...v.qArr) + 10;
     const gx = l => 55 + (l / 6) * 450;
