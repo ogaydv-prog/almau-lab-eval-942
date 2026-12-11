@@ -1,100 +1,80 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Final Exam • Economics | AlmaU</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { font-family: 'Montserrat', sans-serif; background: radial-gradient(circle at top, #1b1e26 0%, #0b0c10 100%); color: #e2e8f0; min-height: 100vh; }
-        .mono { font-family: 'JetBrains Mono', monospace; }
-        .panel { background: #14171f; border: 1px solid #2a303d; box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
-        .retro-box { background: #0e1015; border: 1px solid #262b36; border-radius: 8px; padding: 8px 10px; }
-        .retro-ticks { height: 4px; background: repeating-linear-gradient(90deg, #475569, #475569 1px, transparent 1px, transparent 8px); margin-bottom: 4px; opacity: 0.6; }
-        input[type="range"].retro-range { -webkit-appearance: none; appearance: none; width: 100%; background: #1e222b; height: 6px; border-radius: 3px; outline: none; }
-        input[type="range"].retro-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 22px; background: #ef4444; border: 1px solid #fca5a5; border-radius: 2px; cursor: pointer; box-shadow: 0 0 8px rgba(239,68,68,0.8); }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlmaU — Final Exam (Economics)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #090b10; color: #f8fafc; font-family: Inter, system-ui, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .panel { background: #121620; border: 1px solid #1e293b; }
+    .retro-box { background: #0e1015; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; }
+    .retro-ticks { height: 4px; background: repeating-linear-gradient(90deg, #334155 0 1px, transparent 1px 10%); margin-bottom: 6px; opacity: 0.6; }
+    .retro-range { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+  </style>
 </head>
-<body class="p-3 md:p-4">
+<body class="min-h-screen p-3 md:p-5">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <header class="panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="ui-exam-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-xs tracking-wide">
+          ЭКЗАМЕН • ЭКОНОМИКА
+        </span>
+        <label for="student-select" id="ui-student-lbl" class="text-xs text-slate-300 font-semibold">Студент:</label>
+        <select id="student-select" class="bg-[#0e1015] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+      </div>
 
-    <header class="max-w-7xl mx-auto mb-3 bg-[#14171f] border border-slate-700/80 rounded-xl p-3 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-800">
-            <div class="flex flex-wrap items-center gap-2.5">
-                <img src="https://ogaydv-prog.github.io/Microeconomics-BA/almau.jpg"
-                     onerror="this.onerror=null; this.src='../almau.jpg';"
-                     alt="AlmaU"
-                     class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-slate-600">
-                <span id="ui-exam-badge" class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">
-                    ЭКЗАМЕН • ЭКОНОМИКА
-                </span>
-                <label for="student-select" id="ui-student-lbl" class="text-xs font-semibold text-slate-300">Студент:</label>
-                <select id="student-select" class="bg-[#0d0f14] text-amber-300 font-semibold text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 focus:outline-none focus:border-amber-400 max-w-xs"></select>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                <div class="inline-flex rounded-lg border border-slate-700 bg-[#0d0f14] p-0.5 font-mono text-[11px]">
-                    <button type="button" id="lang-ru" class="px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950 transition cursor-pointer">RU</button>
-                    <button type="button" id="lang-en" class="px-2 py-0.5 rounded-md font-bold text-slate-400 hover:text-white transition cursor-pointer">EN</button>
-                </div>
-
-                <button id="btn-open-calc" type="button" class="px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-semibold transition cursor-pointer">
-                    🧮 <span id="ui-calc-btn">Калькулятор</span>
-                </button>
-
-                <span class="px-2.5 py-1 rounded-md bg-[#0d0f14] border border-slate-700 text-slate-300 font-mono">
-                    <span id="ui-time-lbl">Осталось:</span> <b id="exam-timer" class="text-emerald-400">50:00</b>
-                </span>
-
-                <span id="global-progress-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">
-                    Заполнено: 0/4
-                </span>
-            </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <div class="flex items-center gap-1 bg-[#0e1015] border border-slate-700 rounded-lg p-0.5">
+          <button id="lang-ru" type="button" class="px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950">RU</button>
+          <button id="lang-en" type="button" class="px-2 py-0.5 rounded-md font-bold text-slate-400">EN</button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5">
-            <div class="flex flex-wrap gap-1.5" id="exam-tabs">
-                <button type="button" data-tab="1" class="tab-btn px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20 cursor-pointer">
-                    Задание 1 (Микро)
-                </button>
-                <button type="button" data-tab="2" class="tab-btn px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer">
-                    Задание 2 (Микро)
-                </button>
-                <button type="button" data-tab="3" class="tab-btn px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer">
-                    Задание 3 (Макро)
-                </button>
-                <button type="button" data-tab="4" class="tab-btn px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer">
-                    Задание 4 (Макро)
-                </button>
-            </div>
-            <div id="ui-proctor-note" class="text-[11px] text-amber-400/90 font-mono">
-                ⚠ Выход со вкладки фиксируется системой контроля
-            </div>
+        <button id="btn-open-calc" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-semibold cursor-pointer">
+          <span id="ui-calc-btn">Калькулятор</span>
+        </button>
+
+        <div class="bg-[#0e1015] border border-slate-700 rounded-lg px-3 py-1.5 font-mono">
+          <span id="ui-time-lbl" class="text-slate-400">Осталось:</span>
+          <span id="exam-timer" class="font-bold text-emerald-400 ml-1">50:00</span>
         </div>
+      </div>
     </header>
 
-    <main id="exam-workspace" class="max-w-7xl mx-auto">
-        <div id="task-pane-1" class="task-pane"></div>
-        <div id="task-pane-2" class="task-pane hidden"></div>
-        <div id="task-pane-3" class="task-pane hidden"></div>
-        <div id="task-pane-4" class="task-pane hidden"></div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-2">
+        <button data-tab="1" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-sky-500 text-slate-950 font-bold cursor-pointer">Задание 1 (Микро)</button>
+        <button data-tab="2" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 2 (Микро)</button>
+        <button data-tab="3" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 3 (Макро)</button>
+        <button data-tab="4" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 4 (Макро)</button>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span id="ui-proctor-note" class="text-amber-300/90">⚠ Выход со вкладки фиксируется системой контроля</span>
+        <span id="global-progress-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 mono text-sky-300">Заполнено: 0/4</span>
+      </div>
+    </div>
+
+    <main class="space-y-4">
+      <div id="task-pane-1" class="task-pane"></div>
+      <div id="task-pane-2" class="task-pane hidden"></div>
+      <div id="task-pane-3" class="task-pane hidden"></div>
+      <div id="task-pane-4" class="task-pane hidden"></div>
     </main>
 
-    <footer class="max-w-7xl mx-auto mt-4 bg-[#14171f] border border-emerald-500/35 rounded-xl p-3.5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-3">
-        <div class="text-xs text-slate-300">
-            <span id="ui-final-hint" class="font-semibold text-amber-300 block">
-                Заполните все 4 задания во вкладках выше и нажмите единую кнопку отправки в конце экзамена.
-            </span>
-            <span id="final-submit-status" class="text-[11px] text-slate-400 block mt-0.5"></span>
-        </div>
-
-        <button type="button" id="btn-submit-all" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/25 whitespace-nowrap cursor-pointer">
-            ✅ <span id="ui-submit-all-txt">Завершить экзамен и отправить все ответы</span>
-        </button>
+    <footer class="panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1 text-xs">
+        <p id="ui-final-hint" class="text-slate-300">Заполните все 4 задания во вкладках выше и нажмите единую кнопку отправки в конце экзамена.</p>
+        <div id="final-submit-status" class="min-h-[18px]"></div>
+      </div>
+      <button id="btn-submit-all" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wide cursor-pointer">
+        <span id="ui-submit-all-txt">Завершить экзамен и отправить все ответы</span>
+      </button>
     </footer>
+  </div>
 
-    <script src="micro_tasks.js"></script>
-    <script src="macro_tasks.js"></script>
-    <script src="exam_engine.js"></script>
+  <script src="engine.js"></script>
+  <script src="micro_tasks.js"></script>
+  <script src="macro_tasks.js"></script>
 </body>
 </html>
