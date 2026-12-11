@@ -1,15 +1,14 @@
 /**
  * Единый движок финального экзамена по Экономике (AlmaU)
+ * - Сначала выбор студента и кнопка «Подтвердить»
+ * - Только после подтверждения открываются задания и запускается таймер на 50:00
  * - Тестовый профиль #0: Замотина Дарья Астемировна (ТЕСТ)
  * - Список студентов (21 запись из перечня + тестовый профиль #0)
- * - Таймер 50:00 с момента выбора имени + перетаскиваемый калькулятор + античитинг
- * - Переключатель языков RU / EN
- * - Отправка сырых черновиков на серверную проверку в Google Apps Script
  */
 
 const EXAM_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQQJhPVp3LaECyqpb8tNnMQuMCLaUcKxChiDQFJbp3KoBLylw15XRN-MUH-Hvb71833A/exec";
 const EXAM_DURATION_MS = 50 * 60 * 1000;
-const EXAM_STORAGE_KEY = "almau_econ_final_2026_unified_v1";
+const EXAM_STORAGE_KEY = "almau_econ_final_2026_gate_v1";
 const EXAM_PENALTY_3_LEAVES = 15;
 
 const STUDENTS_EXAM = [
@@ -40,7 +39,12 @@ const STUDENTS_EXAM = [
 const I18N = {
   ru: {
     examBadge: "ЭКЗАМЕН • ЭКОНОМИКА",
+    gateTitle: "Вход в экзамен: выбор студента",
+    gateDesc: "Сначала выберите свою фамилию из списка и нажмите «Подтвердить». После этого откроются задания и запустится таймер на 50 минут.",
     studentLbl: "Студент:",
+    confirmBtn: "Подтвердить",
+    notConfirmedPill: "Студент не подтверждён",
+    confirmedPill: (id, name) => `#${id} — ${name}`,
     calcBtn: "Калькулятор",
     timeLbl: "Осталось:",
     proctorNote: "⚠ Выход со вкладки фиксируется системой контроля",
@@ -48,15 +52,21 @@ const I18N = {
     finalHint: "Заполните все 4 задания во вкладках выше и нажмите единую кнопку отправки в конце экзамена.",
     submitAllTxt: "Завершить экзамен и отправить все ответы",
     selectPlaceholder: "— Выберите свою фамилию из списка —",
+    errNeedSelect: "⚠ Сначала выберите фамилию из списка, а затем нажмите «Подтвердить».",
     readyFmt: (n) => `Заполнено: ${n}/4`,
     wordsFmt: (w) => w < 30 ? `${w} слов (мин. 30, цель 30–50)` : w <= 50 ? `${w} слов (оптимально 30–50)` : `${w} слов (засчитывается)`,
-    errSelectStudent: "⚠ Сначала выберите свою фамилию в верхнем списке!",
+    errSelectStudent: "⚠ Сначала выберите свою фамилию и подтвердите вход!",
     sending: "⏳ Отправка итоговой работы в ведомость преподавателя...",
     submittedOk: (done) => `✅ Отправлено в таблицу преподавателя! Заполнено заданий: ${done} из 4.`
   },
   en: {
     examBadge: "FINAL EXAM • ECONOMICS",
+    gateTitle: "Exam Entry: Select Student",
+    gateDesc: "First select your name from the list and click \"Confirm\". Only then will the tasks open and the 50-minute timer start.",
     studentLbl: "Student:",
+    confirmBtn: "Confirm",
+    notConfirmedPill: "Student not confirmed",
+    confirmedPill: (id, name) => `#${id} — ${name}`,
     calcBtn: "Calculator",
     timeLbl: "Time left:",
     proctorNote: "⚠ Tab switching is monitored by proctoring",
@@ -64,9 +74,10 @@ const I18N = {
     finalHint: "Complete all 4 tasks in the tabs above and click the single submit button at the end of the exam.",
     submitAllTxt: "Finish Exam & Submit All Answers",
     selectPlaceholder: "— Select your name from the list —",
+    errNeedSelect: "⚠ Select your name from the list first, then click \"Confirm\".",
     readyFmt: (n) => `Filled: ${n}/4`,
     wordsFmt: (w) => w < 30 ? `${w} words (min 30, target 30–50)` : w <= 50 ? `${w} words (optimal 30–50)` : `${w} words (accepted)`,
-    errSelectStudent: "⚠ Please select your name from the top dropdown first!",
+    errSelectStudent: "⚠ Please select your name and confirm entry first!",
     sending: "⏳ Submitting your exam package to the instructor's gradebook...",
     submittedOk: (done) => `✅ Sent to instructor's gradebook! Tasks completed: ${done} of 4.`
   }
@@ -81,6 +92,7 @@ function getExamState() {
     lang: 'ru',
     studentId: -1,
     studentName: '',
+    confirmed: false,
     lockedStudent: false,
     startTime: null,
     tabLeaves: 0,
@@ -143,9 +155,34 @@ function refreshProgressIndicator() {
   if (badge) badge.textContent = dict.readyFmt(filled);
 }
 
+function syncGateAndWorkspace() {
+  const st = getExamState();
+  const dict = I18N[st.lang || 'ru'];
+  const gateCard = document.getElementById('student-gate-card');
+  const workspace = document.getElementById('exam-workspace');
+  const pill = document.getElementById('ui-active-student-pill');
+
+  const isConfirmed = Boolean(st.confirmed && st.studentId >= 0);
+
+  if (pill) {
+    pill.textContent = isConfirmed
+      ? dict.confirmedPill(st.studentId, st.studentName)
+      : dict.notConfirmedPill;
+  }
+
+  if (gateCard) gateCard.classList.toggle('hidden', isConfirmed);
+  if (workspace) workspace.classList.toggle('hidden', !isConfirmed);
+
+  if (isConfirmed) {
+    renderAllActiveTasks();
+  }
+}
+
 function renderAllActiveTasks() {
   const st = getExamState();
-  const sid = st.studentId >= 0 ? st.studentId : 0;
+  if (!st.confirmed || st.studentId < 0) return;
+
+  const sid = st.studentId;
   const lang = st.lang || 'ru';
 
   const p1 = document.getElementById('task-pane-1');
@@ -175,7 +212,10 @@ function applyLanguage(lang) {
   };
 
   setText('ui-exam-badge', dict.examBadge);
+  setText('ui-gate-title', dict.gateTitle);
+  setText('ui-gate-desc', dict.gateDesc);
   setText('ui-student-lbl', dict.studentLbl);
+  setText('ui-confirm-btn', dict.confirmBtn);
   setText('ui-calc-btn', dict.calcBtn);
   setText('ui-time-lbl', dict.timeLbl);
   setText('ui-proctor-note', dict.proctorNote);
@@ -200,7 +240,7 @@ function applyLanguage(lang) {
 
   initStudentDropdown();
   refreshProgressIndicator();
-  renderAllActiveTasks();
+  syncGateAndWorkspace();
 }
 
 function initTabs() {
@@ -232,25 +272,36 @@ function initStudentDropdown() {
     `<option value="-1" ${st.studentId < 0 ? 'selected' : ''} disabled>${dict.selectPlaceholder}</option>` +
     STUDENTS_EXAM.map(s => `<option value="${s.id}" ${s.id === st.studentId ? 'selected' : ''}>#${s.id} — ${s.name}</option>`).join('');
 
-  sel.disabled = Boolean(st.lockedStudent && st.studentId > 0);
+  sel.disabled = Boolean(st.confirmed && st.lockedStudent && st.studentId > 0);
+}
 
-  if (!sel.dataset.boundChange) {
-    sel.dataset.boundChange = "1";
-    sel.addEventListener('change', () => {
-      const cur = getExamState();
-      if (cur.lockedStudent && cur.studentId > 0) return;
-      const id = Number(sel.value);
-      const found = STUDENTS_EXAM.find(s => s.id === id);
-      if (!found) return;
-      cur.studentId = found.id;
-      cur.studentName = found.name;
-      cur.lockedStudent = found.id > 0;
-      if (!cur.startTime) cur.startTime = Date.now();
-      saveExamState(cur);
-      if (found.id > 0) sel.disabled = true;
-      renderAllActiveTasks();
-    });
+function confirmStudentEntry() {
+  const sel = document.getElementById('student-select');
+  const statusEl = document.getElementById('gate-status');
+  const st = getExamState();
+  const dict = I18N[st.lang || 'ru'];
+
+  const id = sel ? Number(sel.value) : -1;
+  const found = STUDENTS_EXAM.find(s => s.id === id);
+  if (!found || id < 0) {
+    if (statusEl) {
+      statusEl.innerHTML = `<span class="text-red-400 font-bold">${dict.errNeedSelect}</span>`;
+    }
+    return;
   }
+
+  st.studentId = found.id;
+  st.studentName = found.name;
+  st.confirmed = true;
+  st.lockedStudent = found.id > 0;
+  if (!st.startTime) {
+    st.startTime = Date.now();
+  }
+  saveExamState(st);
+
+  if (statusEl) statusEl.innerHTML = "";
+  initStudentDropdown();
+  syncGateAndWorkspace();
 }
 
 async function submitFullExam() {
@@ -259,7 +310,7 @@ async function submitFullExam() {
   const statusEl = document.getElementById('final-submit-status');
   if (!statusEl) return;
 
-  if (st.studentId < 0) {
+  if (!st.confirmed || st.studentId < 0) {
     statusEl.innerHTML = `<span class="text-red-400 font-bold">${dict.errSelectStudent}</span>`;
     return;
   }
@@ -371,7 +422,7 @@ function startTimer50() {
 
   setInterval(() => {
     const cur = getExamState();
-    if (cur.studentId < 0 || !cur.startTime) {
+    if (!cur.confirmed || cur.studentId < 0 || !cur.startTime) {
       timerEl.textContent = "50:00";
       return;
     }
@@ -392,7 +443,7 @@ function initProctoring() {
     lastTs = Date.now();
 
     const st = getExamState();
-    if (st.studentId <= 0) return;
+    if (!st.confirmed || st.studentId <= 0) return;
     st.tabLeaves = (st.tabLeaves || 0) + 1;
     saveExamState(st);
 
@@ -410,11 +461,16 @@ function bootExamEngine() {
   startTimer50();
   initProctoring();
 
+  const btnConfirm = document.getElementById('btn-confirm-student');
   const btnRu = document.getElementById('lang-ru');
   const btnEn = document.getElementById('lang-en');
   const btnCalc = document.getElementById('btn-open-calc');
   const btnSubmit = document.getElementById('btn-submit-all');
 
+  if (btnConfirm && !btnConfirm.dataset.boundClick) {
+    btnConfirm.dataset.boundClick = "1";
+    btnConfirm.addEventListener('click', confirmStudentEntry);
+  }
   if (btnRu && !btnRu.dataset.boundClick) {
     btnRu.dataset.boundClick = "1";
     btnRu.addEventListener('click', () => applyLanguage('ru'));
