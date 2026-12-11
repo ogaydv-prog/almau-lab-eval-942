@@ -1,7 +1,7 @@
 /**
  * Единый движок финального экзамена по Экономике (AlmaU)
  * - Тестовый профиль #0: Замотина Дарья Астемировна (ТЕСТ)
- * - Полный список из 110 студентов (ID 1..110)
+ * - Список студентов + 20 записей утреннего потока
  * - Таймер 50:00 + перетаскиваемый калькулятор + античитинг
  * - Переключатель языков RU / EN
  * - Отправка сырых черновиков на серверную проверку в Google Apps Script
@@ -14,96 +14,6 @@ const EXAM_PENALTY_3_LEAVES = 15;
 
 const STUDENTS_EXAM = [
   { id: 0, name: "Замотина Дарья Астемировна (ТЕСТ)" },
-  { id: 1, name: "Азизбеков Максат Арманович" },
-  { id: 2, name: "Акимжанов Муслимбек Бекзодұлы" },
-  { id: 3, name: "Алпыспаев Мирас Жалғасұлы" },
-  { id: 4, name: "Амирханов Даулет Сакенович" },
-  { id: 5, name: "Ахметов Андрей Витальевич" },
-  { id: 6, name: "Әкімхан Рамазан Қайратұлы" },
-  { id: 7, name: "Байдалы Айсер Сабырханұлы" },
-  { id: 8, name: "Байдукова Арина Андреевна" },
-  { id: 9, name: "Бекешев Дінмухамед Ермекұлы" },
-  { id: 10, name: "Гуков Арман Андрейұлы" },
-  { id: 11, name: "Долинин Тимур Евгеньевич" },
-  { id: 12, name: "Есіркеп Аян Бақытжанұлы" },
-  { id: 13, name: "Жалбаслар Дәулет Русланұлы" },
-  { id: 14, name: "Жарылгасынова Жасмин Максатовна" },
-  { id: 15, name: "Казымов Руслан" },
-  { id: 16, name: "Кариева Карина Армановна" },
-  { id: 17, name: "Ким Валентин Владиславович" },
-  { id: 18, name: "Коваленко Илья Викторович" },
-  { id: 19, name: "Конысбаев Айбек Ермаханович" },
-  { id: 20, name: "Кошантаев Бексултан Маратович" },
-  { id: 21, name: "Масалимов Олжас Ержанович" },
-  { id: 22, name: "Медиханов Тимур Фархадович" },
-  { id: 23, name: "Морбекова Камилла Ескендеровна" },
-  { id: 24, name: "Мусаев Ернур Русланович" },
-  { id: 25, name: "Нұржанқызы Балнұр" },
-  { id: 26, name: "Омаров Болат Айдосович" },
-  { id: 27, name: "Рамазанов Арсен Дауренұлы" },
-  { id: 28, name: "Рахимбекова Сагыныш Рахимбековна" },
-  { id: 29, name: "Ровнов Владислав Александрович" },
-  { id: 30, name: "Сәтпек Нұрлыбек Асланбекұлы" },
-  { id: 31, name: "Тастемір Шамиил Қайратұлы" },
-  { id: 32, name: "Тәжібай Мухаммедазиз Мұхтарұлы" },
-  { id: 33, name: "Терехов Вячеслав Константинович" },
-  { id: 34, name: "Титовский Андрей Сергеевич" },
-  { id: 35, name: "Тұрсымбай Асқар Сүлейменұлы" },
-  { id: 36, name: "Уразалиев Сагит Ильдарович" },
-  { id: 37, name: "Филипенко Александр Юрьевич" },
-  { id: 38, name: "Хашимова Саида Ренатовна" },
-  { id: 39, name: "Хохлов Алексей Игоревич" },
-  { id: 40, name: "Шайкенова Камилла Азаматовна" },
-  { id: 41, name: "Юсупова Ильнара Дамировна" },
-  { id: 42, name: "Яппаров Эмир Фанильевич" },
-  { id: 43, name: "Абдрайм Еркежан Беркинбайкызы" },
-  { id: 44, name: "Абдулла Нұрислам Бауыржанұлы" },
-  { id: 45, name: "Абраев Радмир Ниязович" },
-  { id: 46, name: "Акбаралиев Фахридин Алишерович" },
-  { id: 47, name: "Амангелді Айдос Даулетұлы" },
-  { id: 48, name: "Асанғалиева Әсия Арманқызы" },
-  { id: 49, name: "Асланов Алишер Асланович" },
-  { id: 50, name: "Ахметов Танирберген Дауренулы" },
-  { id: 51, name: "Әбілдаев Нұрым Тәліпханұлы" },
-  { id: 52, name: "Әділ Гүлсезім Әсетқызы" },
-  { id: 53, name: "Биманов Алишер Бакытович" },
-  { id: 54, name: "Власова Валерия Семеновна" },
-  { id: 55, name: "Дүйсенбай Әлімхан Дәулетұлы" },
-  { id: 56, name: "Избасар Даниял Тауржанұлы" },
-  { id: 57, name: "Истамов Изат" },
-  { id: 58, name: "Йылмаз Мухаммедали" },
-  { id: 59, name: "Кадирханов Жангир Адилетович" },
-  { id: 60, name: "Кенжегузин Санжар Ерланұлы" },
-  { id: 61, name: "Кенжегулов Нургазы Сергазыевич" },
-  { id: 62, name: "Князьбек Нұрбек Нұрланұлы" },
-  { id: 63, name: "Коробов Илья Александрович" },
-  { id: 64, name: "Кочетов Руслан Юрьевич" },
-  { id: 65, name: "Кукушкин Юрий Кириллович" },
-  { id: 66, name: "Қабылбек Жантөре Батырбекұлы" },
-  { id: 67, name: "Ли Аделина Сергеевна" },
-  { id: 68, name: "Мажитов Султан Канатович" },
-  { id: 69, name: "Мазат Ерсұлтан Ердосұлы" },
-  { id: 70, name: "Мамаев Станислав Алексеевич" },
-  { id: 71, name: "Молдыбай Амина Айратқызы" },
-  { id: 72, name: "Мусаева Элина Князьевна" },
-  { id: 73, name: "Мухтар Бекасыл Асылбекулы" },
-  { id: 74, name: "Нурканат Алиар" },
-  { id: 75, name: "Нұрбек Нүркен Анарбекұлы" },
-  { id: 76, name: "Нұрғали Айсана" },
-  { id: 77, name: "Сейтқасым Әкежан Серікұлы" },
-  { id: 78, name: "Смайылова Жасмин Рысбекқызы" },
-  { id: 79, name: "Тильдахметов Алмат Зайнуллаұлы" },
-  { id: 80, name: "Убниев Бекзат Нурсипатович" },
-  { id: 81, name: "Шаймухамбетов Алим Асланулы" },
-  { id: 82, name: "Азими Шазия" },
-  { id: 83, name: "Берікбай Нұрай Нұрғалиқызы" },
-  { id: 84, name: "Қалдыбай Алиянұр Ғалымқызы" },
-  { id: 85, name: "Қошан Нұрай Нұрланқызы (ДОТ)" },
-  { id: 86, name: "Марлен Бақтияр" },
-  { id: 87, name: "Мұрат Әмір Олжасұлы" },
-  { id: 88, name: "Нурхайдаров Бексултан Айдарович" },
-  { id: 89, name: "Төлегенқызы Айгерім" },
-  { id: 90, name: "Хамитбек Ажар Ғаниқызы" },
   { id: 91, name: "Абдихай Салтанат Жалғасқызы" },
   { id: 92, name: "Абдрахманов Бабур Хамза улы" },
   { id: 93, name: "Адильхан Надия Берікқызы" },
@@ -111,19 +21,20 @@ const STUDENTS_EXAM = [
   { id: 95, name: "Бахытов Алимжан Бахыткалиулы" },
   { id: 96, name: "Белачев Нигус Дамте" },
   { id: 97, name: "Жұмажан Осман Дарменұлы" },
-  { id: 98, name: "Кабдрахманова Ажар Ниязовна" },
-  { id: 99, name: "Ким Есфирь Севастьяновна" },
-  { id: 100, name: "Кожахметова Малика Азаматовна" },
-  { id: 101, name: "Көшкінбай Айару Арманқызы" },
-  { id: 102, name: "Сериккалиева Еңлік Думанқызы" },
-  { id: 103, name: "Степанченко Савелий Дмитриевич" },
-  { id: 104, name: "Сулейменова Айдана Нурлановна" },
-  { id: 105, name: "Толстова Эвелина Евгеньевна" },
-  { id: 106, name: "Хирана Касита Путри" },
-  { id: 107, name: "Хусаинова Адия Галимовна" },
-  { id: 108, name: "Шабанов Анварбек" },
-  { id: 109, name: "Югай Ксения Альбертовна" },
-  { id: 110, name: "Джұмағұл Әмірлан Мағауияұлы" }
+  { id: 98, name: "Замотина Дарья Астемировна (Отчислен)" },
+  { id: 99, name: "Кабдрахманова Ажар Ниязовна" },
+  { id: 100, name: "Ким Есфирь Севастьяновна" },
+  { id: 101, name: "Кожахметова Малика Азаматовна" },
+  { id: 102, name: "Көшкінбай Айару Арманқызы" },
+  { id: 103, name: "Сериккалиева Еңлік Думанқызы" },
+  { id: 104, name: "Степанченко Савелий Дмитриевич" },
+  { id: 105, name: "Сулейменова Айдана Нурлановна" },
+  { id: 106, name: "Толстова Эвелина Евгеньевна" },
+  { id: 107, name: "Хирана Касита Путри" },
+  { id: 108, name: "Хусаинова Адия Галимовна" },
+  { id: 109, name: "Шабанов Анварбек" },
+  { id: 110, name: "Югай Ксения Альбертовна" },
+  { id: 111, name: "Джұмағұл Әмірлан Мағауияұлы" }
 ];
 
 const I18N = {
@@ -190,6 +101,7 @@ function countWords(text) {
 }
 
 function updateWordBadge(taEl, badgeEl) {
+  if (!taEl || !badgeEl) return;
   const st = getExamState();
   const dict = I18N[st.lang || 'ru'];
   const w = countWords(taEl.value);
@@ -208,6 +120,7 @@ function updateWordBadge(taEl, badgeEl) {
 
 function saveDraft(taskKey, dataObj) {
   const st = getExamState();
+  st.drafts = st.drafts || {};
   st.drafts[taskKey] = dataObj;
   saveExamState(st);
   refreshProgressIndicator();
@@ -223,7 +136,7 @@ function refreshProgressIndicator() {
   const dict = I18N[st.lang || 'ru'];
   let filled = 0;
   ['task1', 'task2', 'task3', 'task4'].forEach(k => {
-    const d = st.drafts[k];
+    const d = st.drafts && st.drafts[k];
     if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && d.numInput !== ''))) filled++;
   });
   const badge = document.getElementById('global-progress-badge');
@@ -235,13 +148,18 @@ function renderAllActiveTasks() {
   const sid = st.studentId >= 0 ? st.studentId : 0;
   const lang = st.lang || 'ru';
 
+  const p1 = document.getElementById('task-pane-1');
+  const p2 = document.getElementById('task-pane-2');
+  const p3 = document.getElementById('task-pane-3');
+  const p4 = document.getElementById('task-pane-4');
+
   if (window.MicroTasks) {
-    window.MicroTasks.mountMicroSlot(1, document.getElementById('task-pane-1'), sid, lang);
-    window.MicroTasks.mountMicroSlot(2, document.getElementById('task-pane-2'), sid, lang);
+    if (p1) window.MicroTasks.mountMicroSlot(1, p1, sid, lang);
+    if (p2) window.MicroTasks.mountMicroSlot(2, p2, sid, lang);
   }
   if (window.MacroTasks) {
-    window.MacroTasks.mountAdAsTask(document.getElementById('task-pane-3'), sid, lang);
-    window.MacroTasks.mountMonetaryTask(document.getElementById('task-pane-4'), sid, lang);
+    if (p3) window.MacroTasks.mountAdAsTask(p3, sid, lang);
+    if (p4) window.MacroTasks.mountMonetaryTask(p4, sid, lang);
   }
 }
 
@@ -251,28 +169,36 @@ function applyLanguage(lang) {
   saveExamState(st);
 
   const dict = I18N[lang];
-  document.getElementById('ui-exam-badge').textContent = dict.examBadge;
-  document.getElementById('ui-student-lbl').textContent = dict.studentLbl;
-  document.getElementById('ui-calc-btn').textContent = dict.calcBtn;
-  document.getElementById('ui-time-lbl').textContent = dict.timeLbl;
-  document.getElementById('ui-proctor-note').textContent = dict.proctorNote;
-  document.getElementById('ui-final-hint').textContent = dict.finalHint;
-  document.getElementById('ui-submit-all-txt').textContent = dict.submitAllTxt;
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setText('ui-exam-badge', dict.examBadge);
+  setText('ui-student-lbl', dict.studentLbl);
+  setText('ui-calc-btn', dict.calcBtn);
+  setText('ui-time-lbl', dict.timeLbl);
+  setText('ui-proctor-note', dict.proctorNote);
+  setText('ui-final-hint', dict.finalHint);
+  setText('ui-submit-all-txt', dict.submitAllTxt);
 
   document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-    btn.textContent = dict.tabs[idx];
+    if (dict.tabs[idx]) btn.textContent = dict.tabs[idx];
   });
 
   const btnRu = document.getElementById('lang-ru');
   const btnEn = document.getElementById('lang-en');
-  if (lang === 'ru') {
-    btnRu.className = "px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950 transition cursor-pointer";
-    btnEn.className = "px-2 py-0.5 rounded-md font-bold text-slate-400 hover:text-white transition cursor-pointer";
-  } else {
-    btnEn.className = "px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950 transition cursor-pointer";
-    btnRu.className = "px-2 py-0.5 rounded-md font-bold text-slate-400 hover:text-white transition cursor-pointer";
+  if (btnRu && btnEn) {
+    if (lang === 'ru') {
+      btnRu.className = "px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950 transition cursor-pointer";
+      btnEn.className = "px-2 py-0.5 rounded-md font-bold text-slate-400 hover:text-white transition cursor-pointer";
+    } else {
+      btnEn.className = "px-2 py-0.5 rounded-md font-bold bg-amber-500 text-slate-950 transition cursor-pointer";
+      btnRu.className = "px-2 py-0.5 rounded-md font-bold text-slate-400 hover:text-white transition cursor-pointer";
+    }
   }
 
+  initStudentDropdown();
   refreshProgressIndicator();
   renderAllActiveTasks();
 }
@@ -290,43 +216,47 @@ function initTabs() {
       btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20 cursor-pointer";
 
       panes.forEach(p => p.classList.add('hidden'));
-      document.getElementById(`task-pane-${target}`).classList.remove('hidden');
+      const activePane = document.getElementById(`task-pane-${target}`);
+      if (activePane) activePane.classList.remove('hidden');
     });
   });
 }
 
 function initStudentDropdown() {
   const sel = document.getElementById('student-select');
+  if (!sel) return;
   const st = getExamState();
   const dict = I18N[st.lang || 'ru'];
 
   sel.innerHTML = `<option value="-1" ${st.studentId < 0 ? 'selected' : ''} disabled>${dict.selectPlaceholder}</option>` +
     STUDENTS_EXAM.map(s => `<option value="${s.id}" ${s.id === st.studentId ? 'selected' : ''}>#${s.id} — ${s.name}</option>`).join('');
 
-  if (st.lockedStudent && st.studentId > 0) {
-    sel.disabled = true;
-  }
+  sel.disabled = Boolean(st.lockedStudent && st.studentId > 0);
 
-  sel.addEventListener('change', () => {
-    const cur = getExamState();
-    if (cur.lockedStudent && cur.studentId > 0) return;
-    const id = Number(sel.value);
-    const found = STUDENTS_EXAM.find(s => s.id === id);
-    if (!found) return;
-    cur.studentId = found.id;
-    cur.studentName = found.name;
-    cur.lockedStudent = found.id > 0;
-    if (!cur.startTime) cur.startTime = Date.now();
-    saveExamState(cur);
-    if (found.id > 0) sel.disabled = true;
-    renderAllActiveTasks();
-  });
+  if (!sel.dataset.boundChange) {
+    sel.dataset.boundChange = "1";
+    sel.addEventListener('change', () => {
+      const cur = getExamState();
+      if (cur.lockedStudent && cur.studentId > 0) return;
+      const id = Number(sel.value);
+      const found = STUDENTS_EXAM.find(s => s.id === id);
+      if (!found) return;
+      cur.studentId = found.id;
+      cur.studentName = found.name;
+      cur.lockedStudent = found.id > 0;
+      if (!cur.startTime) cur.startTime = Date.now();
+      saveExamState(cur);
+      if (found.id > 0) sel.disabled = true;
+      renderAllActiveTasks();
+    });
+  }
 }
 
 async function submitFullExam() {
   const st = getExamState();
   const dict = I18N[st.lang || 'ru'];
   const statusEl = document.getElementById('final-submit-status');
+  if (!statusEl) return;
 
   if (st.studentId < 0) {
     statusEl.innerHTML = `<span class="text-red-400 font-bold">${dict.errSelectStudent}</span>`;
@@ -335,7 +265,7 @@ async function submitFullExam() {
 
   let doneCount = 0;
   ['task1', 'task2', 'task3', 'task4'].forEach(k => {
-    const d = st.drafts[k];
+    const d = st.drafts && st.drafts[k];
     if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && d.numInput !== ''))) doneCount++;
   });
 
@@ -354,7 +284,7 @@ async function submitFullExam() {
   saveExamState(st);
 
   const btn = document.getElementById('btn-submit-all');
-  if (st.studentId > 0) {
+  if (btn && st.studentId > 0) {
     btn.disabled = true;
     btn.style.opacity = '0.6';
   }
@@ -436,6 +366,7 @@ function toggleCalculator() {
 
 function startTimer50() {
   const timerEl = document.getElementById('exam-timer');
+  if (!timerEl) return;
   const st = getExamState();
   if (!st.startTime) {
     st.startTime = Date.now();
@@ -484,10 +415,15 @@ document.addEventListener('DOMContentLoaded', () => {
   startTimer50();
   initProctoring();
 
-  document.getElementById('lang-ru').addEventListener('click', () => applyLanguage('ru'));
-  document.getElementById('lang-en').addEventListener('click', () => applyLanguage('en'));
-  document.getElementById('btn-open-calc').addEventListener('click', toggleCalculator);
-  document.getElementById('btn-submit-all').addEventListener('click', submitFullExam);
+  const btnRu = document.getElementById('lang-ru');
+  const btnEn = document.getElementById('lang-en');
+  const btnCalc = document.getElementById('btn-open-calc');
+  const btnSubmit = document.getElementById('btn-submit-all');
+
+  if (btnRu) btnRu.addEventListener('click', () => applyLanguage('ru'));
+  if (btnEn) btnEn.addEventListener('click', () => applyLanguage('en'));
+  if (btnCalc) btnCalc.addEventListener('click', toggleCalculator);
+  if (btnSubmit) btnSubmit.addEventListener('click', submitFullExam);
 
   const st = getExamState();
   applyLanguage(st.lang || 'ru');
