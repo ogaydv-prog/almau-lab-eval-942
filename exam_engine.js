@@ -1,14 +1,13 @@
 /**
  * Единый движок финального экзамена по Экономике (AlmaU)
- * - Сначала выбор студента и кнопка «Подтвердить»
- * - Только после подтверждения открываются задания и запускается таймер на 50:00
- * - Тестовый профиль #0: Замотина Дарья Астемировна (ТЕСТ)
- * - Список студентов (21 запись из перечня + тестовый профиль #0)
+ * - При каждом входе / открытии страницы — чистое окно выбора студента
+ * - Только после выбора студента и нажатия «Подтвердить» открываются задания и запускается таймер 50:00
+ * - После отправки таймер останавливается
  */
 
 const EXAM_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQQJhPVp3LaECyqpb8tNnMQuMCLaUcKxChiDQFJbp3KoBLylw15XRN-MUH-Hvb71833A/exec";
 const EXAM_DURATION_MS = 50 * 60 * 1000;
-const EXAM_STORAGE_KEY = "almau_econ_final_2026_gate_v1";
+const EXAM_STORAGE_KEY = "almau_econ_final_2026_gate_v3";
 const EXAM_PENALTY_3_LEAVES = 15;
 
 const STUDENTS_EXAM = [
@@ -47,6 +46,7 @@ const I18N = {
     confirmedPill: (id, name) => `#${id} — ${name}`,
     calcBtn: "Калькулятор",
     timeLbl: "Осталось:",
+    timeDone: "ОТПРАВЛЕНО",
     proctorNote: "⚠ Выход со вкладки фиксируется системой контроля",
     tabs: ["Задание 1 (Микро)", "Задание 2 (Микро)", "Задание 3 (Макро)", "Задание 4 (Макро)"],
     finalHint: "Заполните все 4 задания во вкладках выше и нажмите единую кнопку отправки в конце экзамена.",
@@ -70,6 +70,7 @@ const I18N = {
     confirmedPill: (id, name) => `#${id} — ${name}`,
     calcBtn: "Calculator",
     timeLbl: "Time left:",
+    timeDone: "SUBMITTED",
     proctorNote: "⚠ Tab switching is monitored by proctoring",
     tabs: ["Task 1 (Micro)", "Task 2 (Micro)", "Task 3 (Macro)", "Task 4 (Macro)"],
     finalHint: "Complete all 4 tasks in the tabs above and click the single submit button at the end of the exam.",
@@ -85,26 +86,23 @@ const I18N = {
   }
 };
 
-function getExamState() {
-  try {
-    const raw = localStorage.getItem(EXAM_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        lang: parsed.lang || 'ru',
-        studentId: typeof parsed.studentId === 'number' ? parsed.studentId : -1,
-        studentName: parsed.studentName || '',
-        confirmed: Boolean(parsed.confirmed),
-        lockedStudent: Boolean(parsed.lockedStudent),
-        startTime: parsed.startTime || null,
-        tabLeaves: Number(parsed.tabLeaves || 0),
-        submitted: Boolean(parsed.submitted),
-        drafts: parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {}
-      };
-    }
-  } catch (e) {}
+let examState = {
+  lang: 'ru',
+  studentId: -1,
+  studentName: '',
+  confirmed: false,
+  lockedStudent: false,
+  startTime: null,
+  tabLeaves: 0,
+  submitted: false,
+  drafts: {}
+};
+
+let examTimerInterval = null;
+
+function createFreshState(lang = 'ru') {
   return {
-    lang: 'ru',
+    lang: lang === 'en' ? 'en' : 'ru',
     studentId: -1,
     studentName: '',
     confirmed: false,
@@ -116,10 +114,44 @@ function getExamState() {
   };
 }
 
+function getExamState() {
+  return examState;
+}
+
 function saveExamState(st) {
+  examState = st;
   try {
     localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(st));
   } catch (e) {}
+}
+
+function resetForFreshEntry() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+  }
+  let savedLang = 'ru';
+  try {
+    const prevRaw = localStorage.getItem(EXAM_STORAGE_KEY);
+    if (prevRaw) {
+      const prev = JSON.parse(prevRaw);
+      if (prev && prev.lang === 'en') savedLang = 'en';
+    }
+    localStorage.removeItem('almau_econ_final_2026_gate_v1');
+    localStorage.removeItem('almau_econ_final_2026_gate_v2');
+    localStorage.removeItem(EXAM_STORAGE_KEY);
+  } catch (e) {}
+
+  examState = createFreshState(savedLang);
+  saveExamState(examState);
+
+  const timerEl = document.getElementById('exam-timer');
+  if (timerEl) {
+    timerEl.textContent = "50:00";
+    timerEl.style.color = "";
+  }
+  const statusEl = document.getElementById('final-submit-status');
+  if (statusEl) statusEl.innerHTML = "";
 }
 
 function formatAstanaTime(ms) {
@@ -153,6 +185,7 @@ function updateWordBadge(taEl, badgeEl) {
 
 function saveDraft(taskKey, dataObj) {
   const st = getExamState();
+  if (st.submitted || !st.confirmed) return;
   st.drafts = st.drafts || {};
   st.drafts[taskKey] = Object.assign({}, st.drafts[taskKey] || {}, dataObj);
   saveExamState(st);
@@ -293,7 +326,7 @@ function initStudentDropdown() {
     `<option value="-1" ${st.studentId < 0 ? 'selected' : ''} disabled>${dict.selectPlaceholder}</option>` +
     STUDENTS_EXAM.map(s => `<option value="${s.id}" ${s.id === st.studentId ? 'selected' : ''}>#${s.id} — ${s.name}</option>`).join('');
 
-  sel.disabled = Boolean(st.confirmed && st.lockedStudent && st.studentId > 0);
+  sel.disabled = false;
 }
 
 function confirmStudentEntry() {
@@ -315,14 +348,15 @@ function confirmStudentEntry() {
   st.studentName = found.name;
   st.confirmed = true;
   st.lockedStudent = found.id > 0;
-  if (!st.startTime) {
-    st.startTime = Date.now();
-  }
+  st.submitted = false;
+  st.tabLeaves = 0;
+  st.startTime = Date.now();
   saveExamState(st);
 
   if (statusEl) statusEl.innerHTML = "";
   initStudentDropdown();
   syncGateAndWorkspace();
+  startTimer50();
 }
 
 async function submitFullExam() {
@@ -373,6 +407,17 @@ async function submitFullExam() {
     const fresh = getExamState();
     fresh.submitted = true;
     saveExamState(fresh);
+
+    if (examTimerInterval) {
+      clearInterval(examTimerInterval);
+      examTimerInterval = null;
+    }
+    const timerEl = document.getElementById('exam-timer');
+    if (timerEl) {
+      timerEl.textContent = dict.timeDone;
+      timerEl.style.color = '#34d399';
+    }
+
     statusEl.innerHTML = `<span class="text-emerald-400 font-bold">${dict.submittedOk(doneCount)}</span>`;
   } catch (err) {
     statusEl.innerHTML = `<span class="text-amber-400 font-bold">${dict.offlineSaved(doneCount)}</span>`;
@@ -446,19 +491,40 @@ function startTimer50() {
   const timerEl = document.getElementById('exam-timer');
   if (!timerEl) return;
 
-  setInterval(() => {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+  }
+
+  const tick = () => {
     const cur = getExamState();
+    const dict = I18N[cur.lang || 'ru'];
+
+    if (cur.submitted) {
+      timerEl.textContent = dict.timeDone;
+      timerEl.style.color = '#34d399';
+      if (examTimerInterval) {
+        clearInterval(examTimerInterval);
+        examTimerInterval = null;
+      }
+      return;
+    }
+
     if (!cur.confirmed || cur.studentId < 0 || !cur.startTime) {
       timerEl.textContent = "50:00";
       return;
     }
+
     const rem = Math.max(0, EXAM_DURATION_MS - (Date.now() - cur.startTime));
     const m = Math.floor(rem / 60000);
     const s = Math.floor((rem % 60000) / 1000);
     timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     if (rem <= 5 * 60 * 1000) timerEl.style.color = '#f87171';
     if (rem === 0 && !cur.submitted) submitFullExam();
-  }, 1000);
+  };
+
+  tick();
+  examTimerInterval = setInterval(tick, 1000);
 }
 
 function initProctoring() {
@@ -469,7 +535,7 @@ function initProctoring() {
     lastTs = Date.now();
 
     const st = getExamState();
-    if (!st.confirmed || st.studentId <= 0) return;
+    if (!st.confirmed || st.studentId <= 0 || st.submitted) return;
     st.tabLeaves = (st.tabLeaves || 0) + 1;
     saveExamState(st);
 
@@ -482,6 +548,7 @@ function initProctoring() {
 }
 
 function bootExamEngine() {
+  resetForFreshEntry();
   initTabs();
   initStudentDropdown();
   startTimer50();
@@ -523,6 +590,7 @@ window.ExamEngine = {
   getDraft,
   updateWordBadge,
   initStudentDropdown,
+  resetForFreshEntry,
   bootExamEngine
 };
 
