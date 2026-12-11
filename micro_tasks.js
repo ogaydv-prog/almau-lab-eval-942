@@ -1,9 +1,8 @@
 /**
  * Клиентский модуль микроэкономических заданий (RU / EN)
- * - Волна 1 (ID 1..42): базовый интерфейс.
- * - Волна 2 (ID >= 43 и ТЕСТ 0): расширенный список ADV_IDS + скрыты прямые маркеры Qc/Nash на графике.
- * - Поток 91..110 (и ТЕСТ 0): удобные средние значения MC (без прижатия к нижней оси),
- *   динамический масштаб оси Y, шаг выпусков 1, отображение пересечений в карточках и разные комбинации.
+ * Единый режим для всей группы и проверки:
+ * - 4 типа заданий: monopoly, cournot, regulation, mpl
+ * - Каждому студенту назначаются 2 разных задания из 4 (слоты 1 и 2)
  */
 
 const MICRO_TICKET_PAIRS = [
@@ -15,30 +14,9 @@ const MICRO_TICKET_PAIRS = [
   ['regulation', 'mpl']
 ];
 
-const ADV_IDS = [11, 13, 18, 19, 27, 29, 44, 53, 54, 65, 66, 71, 79, 81, 83, 89, 90];
-
-function isTargetGroup(studentId) {
-  const sid = Number(studentId) || 0;
-  return sid === 0 || (sid >= 91 && sid <= 110);
-}
-
-function getEffectiveIndex(studentId) {
-  const sid = Math.max(0, Number(studentId) || 0);
-  if (sid === 0) return 0;
-  if (sid >= 91 && sid <= 110) {
-    return ((sid - 91) * 7 + 5) % 97;
-  }
-  return sid;
-}
-
-function isMicroWave2(studentId) {
-  const sid = Number(studentId) || 0;
-  return sid === 0 || sid >= 43;
-}
-
 function getStudentMicroPair(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
-  const idx = getEffectiveIndex(sid);
+  const idx = sid === 0 ? 0 : (sid - 1);
   return MICRO_TICKET_PAIRS[idx % MICRO_TICKET_PAIRS.length];
 }
 
@@ -70,26 +48,16 @@ const MONOPOLY_SCENARIOS = [
 
 function getMonopolyVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
-  const idx = getEffectiveIndex(sid);
-  const adv = ADV_IDS.includes(sid);
-  const grp = isTargetGroup(sid);
+  const idx = sid === 0 ? 0 : (sid - 1);
   const scenario = MONOPOLY_SCENARIOS[idx % MONOPOLY_SCENARIOS.length];
 
-  const aPool = grp
-    ? [90, 100, 110, 120, 130, 140]
-    : (adv ? [94, 106, 118, 134, 142] : [80, 90, 100, 110, 120, 130, 140]);
-
-  const mcPool = grp
-    ? [24, 28, 32, 36, 40, 44]
-    : (adv ? [14, 22, 26, 34, 46] : [10, 20, 30, 40, 50]);
-
-  const fcPool = grp
-    ? [200, 240, 280, 320, 360, 400, 460, 520, 600, 680]
-    : [180, 220, 260, 300, 340, 380, 420, 480, 540, 600, 660, 720];
+  const aPool = [90, 100, 110, 120, 130, 140];
+  const mcPool = [20, 24, 28, 30, 34, 40];
+  const fcPool = [200, 240, 300, 340, 400, 460, 500, 600];
 
   const a = aPool[(idx * 3 + Math.floor(idx / 7)) % aPool.length];
   let mc = mcPool[(idx * 2 + Math.floor(idx / 5)) % mcPool.length];
-  if (mc >= a - 26) mc = grp ? 30 : (adv ? 22 : 20);
+  if (mc >= a - 26) mc = 24;
   if ((a - mc) % 2 !== 0) mc += 2;
   const fc = fcPool[(idx * 5 + Math.floor(idx / 3)) % fcPool.length];
 
@@ -98,21 +66,16 @@ function getMonopolyVariant(studentId) {
 
 function mountMonopoly(containerEl, slotNum, studentId, lang) {
   const v = getMonopolyVariant(studentId);
-  const w2 = isMicroWave2(studentId);
-  const grp = isTargetGroup(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
-  const saved = window.ExamEngine.getDraft(draftKey) || {};
+  const saved = (window.ExamEngine && window.ExamEngine.getDraft(draftKey)) || {};
 
-  const initA = saved.a ?? (grp ? 100 : 60);
-  const initFc = saved.fc ?? (grp ? 300 : 100);
-  const initMc = saved.mc ?? (grp ? 30 : 10);
+  const initA = saved.a ?? 100;
+  const initFc = saved.fc ?? 300;
+  const initMc = saved.mc ?? 24;
   const initQ = saved.q ?? 0;
   const initDwl = saved.numInput ?? '';
   const initEssay = saved.essay ?? '';
-  const stepA = grp ? 5 : 2;
-  const stepMc = grp ? 2 : 2;
-  const stepQ = 1;
 
   containerEl.innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -147,7 +110,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-sky-400" id="m1-${slotNum}-val-a">${initA}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m1-${slotNum}-sl-a" class="retro-range" min="60" max="150" step="${stepA}" value="${initA}">
+              <input type="range" id="m1-${slotNum}-sl-a" class="retro-range" min="60" max="150" step="5" value="${initA}">
             </div>
 
             <div class="retro-box">
@@ -165,7 +128,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-emerald-400" id="m1-${slotNum}-val-mc">${initMc}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m1-${slotNum}-sl-mc" class="retro-range" min="10" max="60" step="${stepMc}" value="${initMc}">
+              <input type="range" id="m1-${slotNum}-sl-mc" class="retro-range" min="10" max="60" step="2" value="${initMc}">
             </div>
 
             <div class="retro-box border-red-500/30">
@@ -174,7 +137,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-red-400" id="m1-${slotNum}-val-q">${initQ}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m1-${slotNum}-sl-q" class="retro-range" min="0" max="80" step="${stepQ}" value="${initQ}">
+              <input type="range" id="m1-${slotNum}-sl-q" class="retro-range" min="0" max="80" step="1" value="${initQ}">
             </div>
           </div>
         </div>
@@ -204,7 +167,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
               <div class="mono text-sm font-bold text-sky-400" id="m1-${slotNum}-kpi-p">—</div>
             </div>
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
-              <div class="text-[10px] text-slate-400 uppercase">${grp ? (isEn ? 'MR = MC Intersection Q*' : 'Пересечение MR = MC (Q*)') : (isEn ? 'Marginal Revenue MR' : 'Пред. выручка MR')}</div>
+              <div class="text-[10px] text-slate-400 uppercase">${isEn ? 'Marginal Revenue MR' : 'Пред. выручка MR'}</div>
               <div class="mono text-sm font-bold text-amber-300" id="m1-${slotNum}-kpi-mr">—</div>
             </div>
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
@@ -280,18 +243,13 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
     const p = Math.max(0, a - q);
     const mr = a - 2 * q;
     const atc = q > 0 ? (fc / q + mc) : 0;
-    const crossQ = Math.max(0, (a - mc) / 2);
 
     document.getElementById(`m1-${slotNum}-kpi-p`).textContent = q > 0 ? p.toFixed(1) : '—';
-    if (grp) {
-      document.getElementById(`m1-${slotNum}-kpi-mr`).textContent = `Q* = ${crossQ.toFixed(1)} (MR=${mr.toFixed(1)})`;
-    } else {
-      document.getElementById(`m1-${slotNum}-kpi-mr`).textContent = q > 0 ? mr.toFixed(1) : '—';
-    }
+    document.getElementById(`m1-${slotNum}-kpi-mr`).textContent = q > 0 ? mr.toFixed(1) : '—';
     document.getElementById(`m1-${slotNum}-kpi-atc`).textContent = q > 0 ? atc.toFixed(1) : '—';
 
     const maxQ = 150;
-    const maxP = grp ? Math.max(120, Math.ceil((a + 15) / 10) * 10) : 160;
+    const maxP = Math.max(120, Math.ceil((a + 15) / 10) * 10);
     const gx = val => 50 + (val / maxQ) * 460;
     const gy = val => 215 - (Math.min(maxP, Math.max(0, val)) / maxP) * 190;
 
@@ -317,10 +275,6 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
     html += `<line x1="50" y1="${gy(mc)}" x2="515" y2="${gy(mc)}" stroke="#34d399" stroke-width="2.5"/>
              <text x="510" y="${gy(mc)-5}" fill="#34d399" font-size="11" font-weight="bold" text-anchor="end">MC=${mc}</text>`;
 
-    if (grp && crossQ > 0) {
-      html += `<circle cx="${gx(crossQ)}" cy="${gy(mc)}" r="4.5" fill="#fbbf24" stroke="#0f172a" stroke-width="1"/>`;
-    }
-
     let atcPts = [];
     for (let qi = 4; qi <= Math.min(140, a); qi += 3) {
       const cVal = fc / qi + mc;
@@ -332,9 +286,6 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
       const qc = Math.max(0, a - mc);
       if (q < qc && p > mc) {
         html += `<polygon points="${gx(q)},${gy(p)} ${gx(q)},${gy(mc)} ${gx(qc)},${gy(mc)}" fill="rgba(239, 68, 68, 0.42)"/>`;
-        if (!w2) {
-          html += `<text x="${gx(qc)}" y="228" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">Qc=${qc}</text>`;
-        }
       }
       html += `
         <line x1="${gx(q)}" y1="${gy(p)}" x2="${gx(q)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
@@ -347,6 +298,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
   }
 
   function sync() {
+    if (!window.ExamEngine) return;
     window.ExamEngine.updateWordBadge(taEssay, wb);
     window.ExamEngine.saveDraft(draftKey, {
       a: Number(slA.value), fc: Number(slFc.value), mc: Number(slMc.value), q: Number(slQ.value),
@@ -374,19 +326,11 @@ const COURNOT_SCENARIOS = [
 
 function getCournotVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
-  const idx = getEffectiveIndex(sid);
-  const adv = ADV_IDS.includes(sid);
-  const grp = isTargetGroup(sid);
+  const idx = sid === 0 ? 0 : (sid - 1);
   const sc = COURNOT_SCENARIOS[idx % COURNOT_SCENARIOS.length];
 
-  const a = grp
-    ? [100, 120, 140][idx % 3]
-    : (adv ? [114, 126, 138][idx % 3] : [100, 120, 140][idx % 3]);
-
-  const mc = grp
-    ? [24, 30, 36][Math.floor(idx / 3) % 3]
-    : (adv ? [18, 26, 34][Math.floor(idx / 3) % 3] : [20, 30, 40][Math.floor(idx / 3) % 3]);
-
+  const a = [100, 120, 140][idx % 3];
+  const mc = [24, 30, 36][Math.floor(idx / 3) % 3];
   const rem = a - mc;
   const q2Opts = [rem / 2 - 10, rem / 2, rem / 2 + 10, rem / 2 + 16].filter(x => x > 10 && x < rem - 10 && (rem - x) % 2 === 0);
   const q2 = q2Opts[idx % q2Opts.length] || Math.floor(rem / 2);
@@ -396,21 +340,16 @@ function getCournotVariant(studentId) {
 
 function mountCournot(containerEl, slotNum, studentId, lang) {
   const v = getCournotVariant(studentId);
-  const w2 = isMicroWave2(studentId);
-  const grp = isTargetGroup(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
-  const saved = window.ExamEngine.getDraft(draftKey) || {};
+  const saved = (window.ExamEngine && window.ExamEngine.getDraft(draftKey)) || {};
 
-  const initA = saved.a ?? (grp ? 120 : 80);
-  const initMc = saved.mc ?? (grp ? 30 : 10);
-  const initQ2 = saved.q2 ?? (grp ? 30 : 10);
+  const initA = saved.a ?? 120;
+  const initMc = saved.mc ?? 30;
+  const initQ2 = saved.q2 ?? 30;
   const initQ1 = saved.q1 ?? 10;
   const initPi1 = saved.numInput ?? '';
   const initEssay = saved.essay ?? '';
-  const stepA = grp ? 5 : 2;
-  const stepMc = grp ? 2 : 2;
-  const stepQ = 1;
 
   containerEl.innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -445,7 +384,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-sky-400" id="m2-${slotNum}-val-a">${initA}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m2-${slotNum}-sl-a" class="retro-range" min="80" max="150" step="${stepA}" value="${initA}">
+              <input type="range" id="m2-${slotNum}-sl-a" class="retro-range" min="80" max="150" step="5" value="${initA}">
             </div>
 
             <div class="retro-box">
@@ -454,7 +393,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-emerald-400" id="m2-${slotNum}-val-mc">${initMc}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m2-${slotNum}-sl-mc" class="retro-range" min="10" max="50" step="${stepMc}" value="${initMc}">
+              <input type="range" id="m2-${slotNum}-sl-mc" class="retro-range" min="10" max="50" step="2" value="${initMc}">
             </div>
 
             <div class="retro-box">
@@ -463,7 +402,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-red-400" id="m2-${slotNum}-val-q2">${initQ2}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m2-${slotNum}-sl-q2" class="retro-range" min="0" max="80" step="${stepQ}" value="${initQ2}">
+              <input type="range" id="m2-${slotNum}-sl-q2" class="retro-range" min="0" max="80" step="1" value="${initQ2}">
             </div>
 
             <div class="retro-box border-amber-500/30">
@@ -472,7 +411,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
                 <span class="mono font-bold text-amber-400" id="m2-${slotNum}-val-q1">${initQ1}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m2-${slotNum}-sl-q1" class="retro-range" min="0" max="80" step="${stepQ}" value="${initQ1}">
+              <input type="range" id="m2-${slotNum}-sl-q1" class="retro-range" min="0" max="80" step="1" value="${initQ1}">
             </div>
           </div>
         </div>
@@ -497,7 +436,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
 
           <div class="grid grid-cols-2 gap-2.5 mt-2.5 text-center">
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
-              <div class="text-[10px] text-slate-400 uppercase">${grp ? (isEn ? 'Best Response BR₁(q₂) & Total Q' : 'Лучший ответ BR₁(q₂) и выпуск Q') : (isEn ? 'Total Market Output Q = q₁ + q₂' : 'Общий выпуск рынка Q = q₁ + q₂')}</div>
+              <div class="text-[10px] text-slate-400 uppercase">${isEn ? 'Total Market Output Q = q₁ + q₂' : 'Общий выпуск рынка Q = q₁ + q₂'}</div>
               <div class="mono text-sm font-bold text-sky-400" id="m2-${slotNum}-kpi-tot">—</div>
             </div>
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
@@ -572,22 +511,15 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
 
     const totQ = q1 + q2;
     const p = Math.max(0, a - totQ);
-    const br1Val = Math.max(0, (a - mc - q2) / 2);
 
-    if (grp) {
-      document.getElementById(`m2-${slotNum}-kpi-tot`).textContent = `BR₁=${br1Val.toFixed(1)} | Q=${totQ}`;
-    } else {
-      document.getElementById(`m2-${slotNum}-kpi-tot`).textContent = totQ;
-    }
+    document.getElementById(`m2-${slotNum}-kpi-tot`).textContent = totQ;
     document.getElementById(`m2-${slotNum}-kpi-p`).textContent = p.toFixed(1);
 
     const intercept = Math.max(0, a - mc);
-    const maxAxis = grp ? Math.max(100, Math.ceil((intercept + 15) / 20) * 20) : 120;
+    const maxAxis = Math.max(100, Math.ceil((intercept + 15) / 20) * 20);
     const gx = val => 55 + (Math.min(maxAxis, Math.max(0, val)) / maxAxis) * 450;
     const gy = val => 215 - (Math.min(maxAxis, Math.max(0, val)) / maxAxis) * 190;
-
     const halfInt = intercept / 2;
-    const nashQ = intercept / 3;
 
     let html = `
       <line x1="55" y1="215" x2="515" y2="215" stroke="#64748b" stroke-width="1.5"/>
@@ -608,14 +540,6 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
     html += `<line x1="${gx(0)}" y1="${gy(halfInt)}" x2="${gx(intercept)}" y2="${gy(0)}" stroke="#f87171" stroke-width="2.5"/>
              <text x="${gx(intercept)+4}" y="${gy(0)-4}" fill="#f87171" font-size="10.5" font-weight="bold">BR₂</text>`;
 
-    if (grp && q2 > 0 && q2 <= intercept) {
-      html += `<circle cx="${gx(br1Val)}" cy="${gy(q2)}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>`;
-    }
-
-    if (!w2) {
-      html += `<circle cx="${gx(nashQ)}" cy="${gy(nashQ)}" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1"/>
-               <text x="${gx(nashQ)+6}" y="${gy(nashQ)-6}" fill="#34d399" font-size="10" font-weight="bold">Nash</text>`;
-    }
     html += `
       <line x1="${gx(q1)}" y1="${gy(q2)}" x2="${gx(q1)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
       <line x1="55" y1="${gy(q2)}" x2="${gx(q1)}" y2="${gy(q2)}" stroke="#fbbf24" stroke-dasharray="3,3"/>
@@ -627,6 +551,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
   }
 
   function sync() {
+    if (!window.ExamEngine) return;
     window.ExamEngine.updateWordBadge(taEssay, wb);
     window.ExamEngine.saveDraft(draftKey, {
       a: Number(slA.value), mc: Number(slMc.value), q2: Number(slQ2.value), q1: Number(slQ1.value),
@@ -652,19 +577,11 @@ const REG_SCENARIOS = [
 
 function getRegulationVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
-  const idx = getEffectiveIndex(sid);
-  const adv = ADV_IDS.includes(sid);
-  const grp = isTargetGroup(sid);
+  const idx = sid === 0 ? 0 : (sid - 1);
   const sc = REG_SCENARIOS[idx % REG_SCENARIOS.length];
 
-  const a = grp
-    ? [100, 120, 140][idx % 3]
-    : (adv ? [115, 125, 135][idx % 3] : [100, 120, 140][idx % 3]);
-
-  const mc = grp
-    ? [25, 30, 35][Math.floor(idx / 3) % 3]
-    : (adv ? [15, 25, 35][Math.floor(idx / 3) % 3] : [20, 30, 40][Math.floor(idx / 3) % 3]);
-
+  const a = [100, 120, 140][idx % 3];
+  const mc = [25, 30, 35][Math.floor(idx / 3) % 3];
   const pm = (a + mc) / 2;
   const ph = mc + 10 + ((idx * 5) % Math.max(10, pm - mc - 10));
 
@@ -673,15 +590,13 @@ function getRegulationVariant(studentId) {
 
 function mountRegulation(containerEl, slotNum, studentId, lang) {
   const v = getRegulationVariant(studentId);
-  const w2 = isMicroWave2(studentId);
-  const grp = isTargetGroup(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
-  const saved = window.ExamEngine.getDraft(draftKey) || {};
+  const saved = (window.ExamEngine && window.ExamEngine.getDraft(draftKey)) || {};
 
-  const initA = saved.a ?? (grp ? 120 : 80);
-  const initMc = saved.mc ?? (grp ? 30 : 10);
-  const initPh = saved.ph ?? (grp ? 50 : 80);
+  const initA = saved.a ?? 120;
+  const initMc = saved.mc ?? 30;
+  const initPh = saved.ph ?? 50;
   const initCs = saved.numInput ?? '';
   const initEssay = saved.essay ?? '';
 
@@ -838,11 +753,11 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
     const qSup = ph >= pm ? qm : (ph >= mc ? (a - ph) : 0);
     const pDemandAtQ = a - qSup;
 
-    document.getElementById(`m3r-${slotNum}-kpi-q`).textContent = w2 ? '•••' : qSup.toFixed(0);
-    document.getElementById(`m3r-${slotNum}-kpi-qc`).textContent = w2 ? '•••' : qc.toFixed(0);
+    document.getElementById(`m3r-${slotNum}-kpi-q`).textContent = qSup.toFixed(0);
+    document.getElementById(`m3r-${slotNum}-kpi-qc`).textContent = qc.toFixed(0);
 
     const maxQ = 150;
-    const maxP = grp ? Math.max(120, Math.ceil((a + 15) / 10) * 10) : 160;
+    const maxP = Math.max(120, Math.ceil((a + 15) / 10) * 10);
     const gx = val => 55 + (val / maxQ) * 455;
     const gy = val => 215 - (Math.min(maxP, Math.max(0, val)) / maxP) * 190;
 
@@ -879,12 +794,6 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
 
     if (qSup > 0) {
       html += `<line x1="${gx(qSup)}" y1="${gy(pDemandAtQ)}" x2="${gx(qSup)}" y2="215" stroke="#38bdf8" stroke-dasharray="3,3"/>`;
-      if (!w2) {
-        html += `<text x="${gx(qSup)}" y="228" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">Q=${qSup}</text>`;
-      }
-    }
-    if (!w2) {
-      html += `<text x="${gx(qc)}" y="228" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">Qc=${qc}</text>`;
     }
 
     document.getElementById(`m3r-${slotNum}-svg`).innerHTML = html;
@@ -892,6 +801,7 @@ function mountRegulation(containerEl, slotNum, studentId, lang) {
   }
 
   function sync() {
+    if (!window.ExamEngine) return;
     window.ExamEngine.updateWordBadge(taEssay, wb);
     window.ExamEngine.saveDraft(draftKey, {
       a: Number(slA.value), mc: Number(slMc.value), ph: Number(slPh.value),
@@ -924,16 +834,11 @@ const MPL_SCHEDULES = [
 
 function getMplVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
-  const idx = getEffectiveIndex(sid);
-  const adv = ADV_IDS.includes(sid);
-  const grp = isTargetGroup(sid);
+  const idx = sid === 0 ? 0 : (sid - 1);
   const sc = MPL_SCENARIOS[idx % MPL_SCENARIOS.length];
   const qArr = MPL_SCHEDULES[idx % MPL_SCHEDULES.length];
 
-  const p = grp
-    ? [10, 15, 20, 25][Math.floor(idx / 4) % 4]
-    : (adv ? [13, 17, 19, 23][Math.floor(idx / 4) % 4] : [10, 15, 20, 25][Math.floor(idx / 4) % 4]);
-
+  const p = [10, 15, 20, 25][Math.floor(idx / 4) % 4];
   const targetL = 3 + (idx % 3);
   const w = Math.round((((qArr[targetL] - qArr[targetL - 1]) + (qArr[targetL + 1] - qArr[targetL])) / 2) * p);
 
@@ -942,10 +847,9 @@ function getMplVariant(studentId) {
 
 function mountMpl(containerEl, slotNum, studentId, lang) {
   const v = getMplVariant(studentId);
-  const w2 = isMicroWave2(studentId);
   const isEn = lang === 'en';
   const draftKey = `task${slotNum}`;
-  const saved = window.ExamEngine.getDraft(draftKey) || {};
+  const saved = (window.ExamEngine && window.ExamEngine.getDraft(draftKey)) || {};
 
   const initL = saved.optL ?? 0;
   const decisions = saved.decisions || {};
@@ -1100,7 +1004,7 @@ function mountMpl(containerEl, slotNum, studentId, lang) {
     document.getElementById(`m4l-${slotNum}-val-l`).textContent = lVal;
     const qCur = v.qArr[lVal] || 0;
     document.getElementById(`m4l-${slotNum}-kpi-q`).textContent = qCur;
-    document.getElementById(`m4l-${slotNum}-kpi-tr`).textContent = w2 ? '•••' : (qCur * v.p);
+    document.getElementById(`m4l-${slotNum}-kpi-tr`).textContent = qCur * v.p;
 
     const maxQ = Math.max(...v.qArr) + 10;
     const gx = l => 55 + (l / 6) * 450;
@@ -1139,6 +1043,7 @@ function mountMpl(containerEl, slotNum, studentId, lang) {
   }
 
   function sync() {
+    if (!window.ExamEngine) return;
     const decs = {};
     document.querySelectorAll(`.m4l-${slotNum}-dec`).forEach(sel => {
       decs[sel.getAttribute('data-l')] = sel.value;
