@@ -21,8 +21,9 @@
         <span id="ui-exam-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-xs tracking-wide shrink-0">
           ЭКЗАМЕН • ЭКОНОМИКА
         </span>
-        <label for="student-select" id="ui-student-lbl" class="text-xs text-slate-300 font-semibold shrink-0">Студент:</label>
-        <select id="student-select" class="flex-1 min-w-[240px] max-w-md bg-[#0e1015] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400 cursor-pointer"></select>
+        <span id="ui-active-student-pill" class="text-xs text-slate-300 font-semibold">
+          Студент не подтверждён
+        </span>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 text-xs">
@@ -42,35 +43,64 @@
       </div>
     </header>
 
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap gap-2">
-        <button data-tab="1" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-sky-500 text-slate-950 font-bold cursor-pointer">Задание 1 (Микро)</button>
-        <button data-tab="2" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 2 (Микро)</button>
-        <button data-tab="3" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 3 (Макро)</button>
-        <button data-tab="4" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 4 (Макро)</button>
+    <!-- Экран входа: выбор имени и кнопка подтверждения до показа заданий -->
+    <section id="student-gate-card" class="panel rounded-2xl p-6 md:p-8 max-w-2xl mx-auto space-y-4">
+      <div class="space-y-1">
+        <h1 id="ui-gate-title" class="text-lg font-extrabold text-amber-400 uppercase tracking-wide">
+          Вход в экзамен: выбор студента
+        </h1>
+        <p id="ui-gate-desc" class="text-xs text-slate-300 leading-relaxed">
+          Сначала выберите свою фамилию из списка и нажмите «Подтвердить». После этого откроются задания и запустится таймер на 50 минут.
+        </p>
       </div>
-      <div class="flex items-center gap-3 text-xs">
-        <span id="ui-proctor-note" class="text-amber-300/90">⚠ Выход со вкладки фиксируется системой контроля</span>
-        <span id="global-progress-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 mono text-sky-300">Заполнено: 0/4</span>
+
+      <div class="space-y-2">
+        <label for="student-select" id="ui-student-lbl" class="block text-xs text-slate-300 font-semibold">
+          Студент:
+        </label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <select id="student-select" class="flex-1 bg-[#0e1015] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400 cursor-pointer"></select>
+          <button id="btn-confirm-student" type="button" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs uppercase tracking-wide cursor-pointer shrink-0">
+            <span id="ui-confirm-btn">Подтвердить</span>
+          </button>
+        </div>
       </div>
+
+      <div id="gate-status" class="text-xs min-h-[18px]"></div>
+    </section>
+
+    <!-- Рабочая область экзамена: скрыта до нажатия «Подтвердить» -->
+    <div id="exam-workspace" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button data-tab="1" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-sky-500 text-slate-950 font-bold cursor-pointer">Задание 1 (Микро)</button>
+          <button data-tab="2" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 2 (Микро)</button>
+          <button data-tab="3" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 3 (Макро)</button>
+          <button data-tab="4" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Задание 4 (Макро)</button>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span id="ui-proctor-note" class="text-amber-300/90">⚠ Выход со вкладки фиксируется системой контроля</span>
+          <span id="global-progress-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 mono text-sky-300">Заполнено: 0/4</span>
+        </div>
+      </div>
+
+      <main class="space-y-4">
+        <div id="task-pane-1" class="task-pane"></div>
+        <div id="task-pane-2" class="task-pane hidden"></div>
+        <div id="task-pane-3" class="task-pane hidden"></div>
+        <div id="task-pane-4" class="task-pane hidden"></div>
+      </main>
+
+      <footer class="panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1 text-xs">
+          <p id="ui-final-hint" class="text-slate-300">Заполните все 4 задания во вкладках выше и нажмите единую кнопку отправки в конце экзамена.</p>
+          <div id="final-submit-status" class="min-h-[18px]"></div>
+        </div>
+        <button id="btn-submit-all" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wide cursor-pointer">
+          <span id="ui-submit-all-txt">Завершить экзамен и отправить все ответы</span>
+        </button>
+      </footer>
     </div>
-
-    <main class="space-y-4">
-      <div id="task-pane-1" class="task-pane"></div>
-      <div id="task-pane-2" class="task-pane hidden"></div>
-      <div id="task-pane-3" class="task-pane hidden"></div>
-      <div id="task-pane-4" class="task-pane hidden"></div>
-    </main>
-
-    <footer class="panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="space-y-1 text-xs">
-        <p id="ui-final-hint" class="text-slate-300">Заполните все 4 задания во вкладках выше и нажмите единую кнопку отправки в конце экзамена.</p>
-        <div id="final-submit-status" class="min-h-[18px]"></div>
-      </div>
-      <button id="btn-submit-all" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wide cursor-pointer">
-        <span id="ui-submit-all-txt">Завершить экзамен и отправить все ответы</span>
-      </button>
-    </footer>
   </div>
 
   <script src="exam_engine.js"></script>
