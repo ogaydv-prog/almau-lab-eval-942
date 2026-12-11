@@ -1,12 +1,11 @@
 /**
  * Клиентский модуль макроэкономических заданий (RU / EN)
- * - Волна 1 (ID 1..42): базовые сценарии.
- * - Волна 2 (ID >= 43 и ID 0 ТЕСТ): комбинированные шоки AD + SRAS + LRAS без подсказок на табло.
+ * Единый режим для всей группы и проверки:
+ * - Задание 3: модель AD–SRAS–LRAS
+ * - Задание 4: денежные агрегаты + диаграмма потоков (Санки)
  */
 
-const MACRO_ADV_IDS = [11, 13, 18, 19, 27, 29, 44, 53, 54, 65, 66, 71, 79, 81, 83, 89, 90];
-
-const ADAS_SCENARIOS_W1 = [
+const ADAS_SCENARIOS = [
   {
     type: 'demand_g', mpc: 0.75, dG: 40, dC: 0, dI: 40, dNX: -40, dSRAS: 0, dLRAS: 0,
     ru: "Правительство увеличивает госзакупки на 40 млрд ₸ при предельной склонности к потреблению MPC = 0.75. Одновременно автономные инвестиции растут на 40 млрд ₸, а чистый экспорт снижается на 40 млрд ₸. Краткосрочные издержки и потенциал экономики неизменны.",
@@ -54,85 +53,33 @@ const ADAS_SCENARIOS_W1 = [
   }
 ];
 
-const ADAS_TEXTS_W2 = [
-  {
-    ru: "Государство увеличивает закупки на 40 млрд ₸ (MPC = 0.75), при этом чистый экспорт снижается на 60 млрд ₸. Одновременно удорожание энергоносителей повышает краткосрочные издержки фирм на 10 ценовых пунктов, а ввод новых производственных мощностей расширяет потенциал экономики (Yₙ) на 120 млрд ₸.",
-    en: "Government purchases rise by 40 bln ₸ (MPC = 0.75), while net exports fall by 60 bln ₸. Simultaneously, higher energy tariffs raise short-run firm costs by 10 price index points, and new industrial capacity expands potential output (Yₙ) by 120 bln ₸."
-  },
-  {
-    ru: "При MPC = 0.80 госзакупки сокращаются на 30 млрд ₸, а автономные инвестиции растут на 50 млрд ₸. В то же время временное удешевление импортного сырья снижает краткосрочные издержки на 8 ценовых пунктов, а отток квалифицированных кадров уменьшает потенциал экономики (Yₙ) на 100 млрд ₸.",
-    en: "With MPC = 0.80, government purchases are cut by 30 bln ₸ while autonomous investment rises by 50 bln ₸. Meanwhile, cheaper imported raw materials lower short-run costs by 8 price index points, and skilled labor outflow reduces potential output (Yₙ) by 100 bln ₸."
-  },
-  {
-    ru: "Правительство наращивает инфраструктурные госзакупки на 60 млрд ₸ (MPC = 0.50), однако рост ставок сжимает автономное потребление на 40 млрд ₸. Одновременно рост минимальной зарплаты увеличивает издержки фирм на 12 ценовых пунктов, а цифровизация логистики повышает долгосрочный потенциал (Yₙ) на 160 млрд ₸.",
-    en: "The government raises infrastructure purchases by 60 bln ₸ (MPC = 0.50), though higher rates compress autonomous consumption by 40 bln ₸. Simultaneously, minimum-wage hikes raise firm costs by 12 price index points, while logistics digitalization lifts long-run potential (Yₙ) by 160 bln ₸."
-  },
-  {
-    ru: "Бюджетные расходы сокращаются на 40 млрд ₸ (MPC = 0.75), но ослабление нацвалюты увеличивает чистый экспорт на 80 млрд ₸. Параллельно введение налоговых льгот на сырьё снижает краткосрочные издержки на 6 ценовых пунктов, а истощение месторождений сокращает потенциал (Yₙ) на 140 млрд ₸.",
-    en: "Fiscal purchases fall by 40 bln ₸ (MPC = 0.75), but currency depreciation boosts net exports by 80 bln ₸. In parallel, raw-material tax relief lowers short-run costs by 6 price index points, while resource depletion cuts potential output (Yₙ) by 140 bln ₸."
-  },
-  {
-    ru: "Госзакупки расширяются на 50 млрд ₸ (MPC = 0.80), а автономное потребление падает на 90 млрд ₸. Одновременно логистические сбои увеличивают краткосрочные издержки производства на 14 ценовых пунктов, а модернизация энергосетей увеличивает потенциал (Yₙ) на 80 млрд ₸.",
-    en: "Government purchases expand by 50 bln ₸ (MPC = 0.80) while autonomous consumption drops by 90 bln ₸. Simultaneously, supply-chain disruptions raise short-run production costs by 14 price index points, and grid modernization expands potential output (Yₙ) by 80 bln ₸."
-  },
-  {
-    ru: "При MPC = 0.50 госзакупки уменьшаются на 80 млрд ₸, а автономные инвестиции увеличиваются на 60 млрд ₸. В краткосрочном периоде субсидирование тарифов снижает издержки фирм на 10 ценовых пунктов, а приток инженерных кадров расширяет потенциал (Yₙ) на 200 млрд ₸.",
-    en: "With MPC = 0.50, government purchases decrease by 80 bln ₸ while autonomous investment increases by 60 bln ₸. In the short run, tariff subsidies reduce firm costs by 10 price index points, and engineering inflows expand potential output (Yₙ) by 200 bln ₸."
-  }
-];
-
-function isWave2(studentId) {
-  const sid = Number(studentId) || 0;
-  return sid === 0 || sid >= 43;
-}
-
 function getAdAsVariant(studentId) {
-  const sid = Number(studentId) || 0;
+  const sid = Math.max(0, Number(studentId) || 0);
+  const idx = sid === 0 ? 0 : (sid - 1);
+  const base = ADAS_SCENARIOS[idx % ADAS_SCENARIOS.length];
+  const scaleShift = ((Math.floor(idx / ADAS_SCENARIOS.length) % 3) - 1) * 40;
 
-  if (!isWave2(sid)) {
-    const idx = Math.max(0, sid - 1);
-    const adv = MACRO_ADV_IDS.includes(sid);
-    const base = adv ? ADAS_SCENARIOS_W1[7 + (idx % 2)] : ADAS_SCENARIOS_W1[idx % ADAS_SCENARIOS_W1.length];
-    const scaleShift = ((Math.floor(idx / ADAS_SCENARIOS_W1.length) % 3) - 1) * 40;
-
-    const extraRu = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
-      ? ` Дополнительно автономное потребление изменилось на ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
-      : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
-      ? ` Поправка к изменению потенциала Yₙ: ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
-      : scaleShift !== 0 && base.type === 'supply_sr'
-      ? ` Дополнительная корректировка издержек: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} п.`
-      : '';
-
-    const extraEn = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
-      ? ` Additionally, autonomous consumption shifted by ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
-      : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
-      ? ` Additional potential Yₙ adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
-      : scaleShift !== 0 && base.type === 'supply_sr'
-      ? ` Additional cost adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} pts.`
-      : '';
-
-    return { id: idx + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
-  }
-
-  const wIdx = sid === 0 ? 0 : (sid - 43);
-  const adv = MACRO_ADV_IDS.includes(sid);
-  const scIdx = adv ? (4 + (wIdx % 2)) : (wIdx % ADAS_TEXTS_W2.length);
-  const base = ADAS_TEXTS_W2[scIdx];
-  const cShift = ((Math.floor(wIdx / ADAS_TEXTS_W2.length) % 3) - 1) * 40;
-
-  const extraRu = cShift !== 0
-    ? ` Дополнительно автономное потребление изменилось на ${cShift > 0 ? '+' : ''}${cShift} млрд ₸.`
-    : '';
-  const extraEn = cShift !== 0
-    ? ` Additionally, autonomous consumption shifted by ${cShift > 0 ? '+' : ''}${cShift} bln ₸.`
+  const extraRu = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
+    ? ` Дополнительно автономное потребление изменилось на ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
+    : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
+    ? ` Поправка к изменению потенциала Yₙ: ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
+    : scaleShift !== 0 && base.type === 'supply_sr'
+    ? ` Дополнительная корректировка издержек: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} п.`
     : '';
 
-  return { id: sid === 0 ? 100 : (sid + 100), textRu: base.ru + extraRu, textEn: base.en + extraEn };
+  const extraEn = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
+    ? ` Additionally, autonomous consumption shifted by ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
+    : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
+    ? ` Additional potential Yₙ adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
+    : scaleShift !== 0 && base.type === 'supply_sr'
+    ? ` Additional cost adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} pts.`
+    : '';
+
+  return { id: sid + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
 }
 
 function mountAdAsTask(containerEl, studentId, lang = 'ru') {
   const v = getAdAsVariant(studentId);
-  const w2 = isWave2(studentId);
   const isEn = lang === 'en';
   const saved = (window.ExamEngine && window.ExamEngine.getDraft('task3')) || {};
 
@@ -297,8 +244,8 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
     const eqY = 2000 + (dAD + dLRAS - 20 * dSRAS) / 2;
     const eqP = 100 + (dAD - (eqY - 2000)) / 20;
 
-    document.getElementById('m3-kpi-y').textContent = w2 ? '•••' : Math.round(eqY);
-    document.getElementById('m3-kpi-p').textContent = w2 ? '•••' : Math.round(eqP);
+    document.getElementById('m3-kpi-y').textContent = Math.round(eqY);
+    document.getElementById('m3-kpi-p').textContent = Math.round(eqP);
     document.getElementById('m3-kpi-yn').textContent = Math.round(yn);
 
     const minY = 1200, maxY = 2800;
@@ -432,14 +379,13 @@ const MONETARY_CASES = [
 ];
 
 function getMonetaryVariant(studentId) {
-  const sid = Number(studentId) || 0;
-  const idx = Math.max(0, sid - 1);
-  const adv = MACRO_ADV_IDS.includes(sid);
-  const base = adv ? MONETARY_CASES[4] : MONETARY_CASES[idx % 4];
-  const mult = adv ? 1.3 : (1 + (Math.floor(idx / 4) % 4) * 0.5);
+  const sid = Math.max(0, Number(studentId) || 0);
+  const idx = sid === 0 ? 0 : (sid - 1);
+  const base = MONETARY_CASES[idx % MONETARY_CASES.length];
+  const mult = 1 + (Math.floor(idx / MONETARY_CASES.length) % 4) * 0.5;
 
   return {
-    id: idx + 1,
+    id: sid + 1,
     ...base,
     items: base.items.map(it => ({ ...it, val: Math.round(it.val * mult) }))
   };
@@ -447,7 +393,6 @@ function getMonetaryVariant(studentId) {
 
 function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
   const v = getMonetaryVariant(studentId);
-  const w2 = isWave2(studentId);
   const isEn = lang === 'en';
   const saved = (window.ExamEngine && window.ExamEngine.getDraft('task4')) || {};
 
@@ -604,10 +549,10 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
     const totM2 = totM1 + addM2;
     const totM3 = totM2 + addM3;
 
-    document.getElementById('m4-tot-m0').textContent = w2 ? '•••' : totM0;
-    document.getElementById('m4-tot-m1').textContent = w2 ? '•••' : totM1;
-    document.getElementById('m4-tot-m2').textContent = w2 ? '•••' : totM2;
-    document.getElementById('m4-tot-m3').textContent = w2 ? '•••' : totM3;
+    document.getElementById('m4-tot-m0').textContent = totM0;
+    document.getElementById('m4-tot-m1').textContent = totM1;
+    document.getElementById('m4-tot-m2').textContent = totM2;
+    document.getElementById('m4-tot-m3').textContent = totM3;
 
     const svg = document.getElementById('m4-svg');
     const maxV = Math.max(100, totM3);
@@ -646,7 +591,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
 
     Object.entries(nodes).forEach(([k, n]) => {
       html += `<rect x="${n.x - 16}" y="${n.y - 22}" width="32" height="44" rx="6" fill="${n.col}" stroke="#f8fafc" stroke-width="1.5"/>
-               <text x="${n.x}" y="${n.y + 34}" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">${w2 ? '' : n.val}</text>`;
+               <text x="${n.x}" y="${n.y + 34}" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">${n.val}</text>`;
     });
 
     svg.innerHTML = html;
