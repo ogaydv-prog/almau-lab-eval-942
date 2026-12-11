@@ -17,12 +17,12 @@
 <body class="min-h-screen p-3 md:p-5">
   <div class="max-w-7xl mx-auto space-y-4">
     <header class="panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <span id="ui-exam-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-xs tracking-wide">
+      <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+        <span id="ui-exam-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-xs tracking-wide shrink-0">
           ЭКЗАМЕН • ЭКОНОМИКА
         </span>
-        <label for="student-select" id="ui-student-lbl" class="text-xs text-slate-300 font-semibold">Студент:</label>
-        <select id="student-select" class="bg-[#0e1015] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+        <label for="student-select" id="ui-student-lbl" class="text-xs text-slate-300 font-semibold shrink-0">Студент:</label>
+        <select id="student-select" class="flex-1 min-w-[240px] max-w-md bg-[#0e1015] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400 cursor-pointer"></select>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 text-xs">
@@ -73,6 +73,7 @@
     </footer>
   </div>
 
+  <!-- Если файл называется exam_engine.js, поменяйте src="engine.js" на src="exam_engine.js" -->
   <script src="engine.js"></script>
   <script src="micro_tasks.js"></script>
   <script src="macro_tasks.js"></script>
