@@ -1,60 +1,55 @@
 /**
  * Клиентский модуль макроэкономических заданий (RU / EN)
  * Единый режим для всей группы и проверки:
- * - Задание 3: модель AD–SRAS–LRAS (разнообразные компоненты ΔG, ΔC, ΔI, ΔNX и знаки по вариантам)
+ * - Задание 3: модель AD–SRAS–LRAS (разнообразные шоки и сдвиги по вариантам)
  * - Задание 4: денежные агрегаты + диаграмма потоков (Санки)
  */
 
 const ADAS_SCENARIOS = [
   {
-    type: 'demand_g', mpc: 0.75, dG: 20, dC: -15, dI: 10, dNX: -25, dSRAS: 0, dLRAS: 0,
-    ru: "Госзакупки увеличиваются на 20 млрд ₸ при MPC = 0.75. Одновременно автономные инвестиции растут на 10 млрд ₸, автономное потребление снижается на 15 млрд ₸, а чистый экспорт падает на 25 млрд ₸. Краткосрочные издержки и потенциал Yₙ не меняются.",
-    en: "Government purchases rise by 20 bln ₸ with MPC = 0.75. Simultaneously, autonomous investment increases by 10 bln ₸, autonomous consumption drops by 15 bln ₸, and net exports fall by 25 bln ₸. Short-run costs and potential Yₙ stay unchanged."
+    type: "demand_g", mpc: 0.75, dG: 35, dC: 10, dI: -25, dNX: 15, dSRAS: 0, dLRAS: 0,
+    ru: "Госзакупки растут на 35 млрд ₸ при MPC = 0.75, автономное потребление увеличивается на 10 млрд ₸, инвестиции снижаются на 25 млрд ₸, а чистый экспорт растёт на 15 млрд ₸. Краткосрочные издержки и потенциал Yₙ не меняются.",
+    en: "Government purchases rise by 35 bln ₸ with MPC = 0.75, autonomous consumption increases by 10 bln ₸, investment falls by 25 bln ₸, and net exports rise by 15 bln ₸. Short-run costs and potential Yₙ stay unchanged."
   },
   {
-    type: 'demand_g', mpc: 0.80, dG: -25, dC: 20, dI: -15, dNX: 10, dSRAS: 0, dLRAS: 0,
-    ru: "Бюджетные расходы сокращаются на 25 млрд ₸ (MPC = 0.80). При этом автономное потребление растёт на 20 млрд ₸, автономные инвестиции снижаются на 15 млрд ₸, а чистый экспорт увеличивается на 10 млрд ₸. Шоков предложения нет.",
-    en: "Government spending is cut by 25 bln ₸ (MPC = 0.80). Meanwhile, autonomous consumption rises by 20 bln ₸, autonomous investment falls by 15 bln ₸, and net exports increase by 10 bln ₸. There are no supply shocks."
+    type: "demand_g", mpc: 0.80, dG: -45, dC: 25, dI: 15, dNX: -20, dSRAS: 0, dLRAS: 0,
+    ru: "Бюджетные расходы сокращаются на 45 млрд ₸ (MPC = 0.80), автономное потребление растёт на 25 млрд ₸, инвестиции увеличиваются на 15 млрд ₸, а чистый экспорт падает на 20 млрд ₸. Шоков предложения нет.",
+    en: "Government spending is cut by 45 bln ₸ (MPC = 0.80), autonomous consumption rises by 25 bln ₸, investment increases by 15 bln ₸, and net exports fall by 20 bln ₸. There are no supply shocks."
   },
   {
-    type: 'demand_g', mpc: 0.50, dG: 30, dC: -20, dI: -25, dNX: 15, dSRAS: 0, dLRAS: 0,
-    ru: "Госзакупки растут на 30 млрд ₸ при MPC = 0.50. Автономное потребление уменьшается на 20 млрд ₸, инвестиции падают на 25 млрд ₸, но чистый экспорт увеличивается на 15 млрд ₸. Издержки и потенциал экономики неизменны.",
-    en: "Government purchases rise by 30 bln ₸ with MPC = 0.50. Autonomous consumption falls by 20 bln ₸, investment drops by 25 bln ₸, while net exports increase by 15 bln ₸. Costs and potential output remain unchanged."
+    type: "demand_g", mpc: 0.50, dG: 55, dC: -30, dI: -20, dNX: 25, dSRAS: 0, dLRAS: 0,
+    ru: "Госзакупки увеличиваются на 55 млрд ₸ при MPC = 0.50, автономное потребление падает на 30 млрд ₸, инвестиции сокращаются на 20 млрд ₸, а чистый экспорт растёт на 25 млрд ₸. Издержки и потенциал неизменны.",
+    en: "Government purchases rise by 55 bln ₸ with MPC = 0.50, autonomous consumption drops by 30 bln ₸, investment falls by 20 bln ₸, and net exports rise by 25 bln ₸. Costs and potential output stay constant."
   },
   {
-    type: 'demand_g', mpc: 0.60, dG: -15, dC: 25, dI: 20, dNX: -10, dSRAS: 0, dLRAS: 0,
-    ru: "Госзакупки сокращаются на 15 млрд ₸ (MPC = 0.60), но автономное потребление растёт на 25 млрд ₸, инвестиции — на 20 млрд ₸, а чистый экспорт снижается на 10 млрд ₸. Сдвигов SRAS и LRAS нет.",
-    en: "Government purchases fall by 15 bln ₸ (MPC = 0.60), while autonomous consumption rises by 25 bln ₸, investment increases by 20 bln ₸, and net exports decline by 10 bln ₸. No SRAS or LRAS shifts occur."
+    type: "supply_sr", mpc: 0.75, dG: 15, dC: 0, dI: 0, dNX: -15, dSRAS: 14, dLRAS: 0,
+    ru: "Рост цен на энергию и логистику повышает краткосрочные издержки на 14 ценовых пунктов (ΔSRAS = +14); сдвиг госзакупок +15 млрд ₸ и чистого экспорта −15 млрд ₸ взаимно гасят друг друга в ΔAD. Потенциал Yₙ не меняется.",
+    en: "Higher energy and logistics costs push short-run costs up by 14 price points (ΔSRAS = +14); government purchases +15 bln ₸ and net exports −15 bln ₸ offset each other in ΔAD. Potential Yₙ is unchanged."
   },
   {
-    type: 'supply_sr', mpc: 0.75, dG: 10, dC: 0, dI: 0, dNX: -10, dSRAS: 12, dLRAS: 0,
-    ru: "Госзакупки растут на 10 млрд ₸ (MPC = 0.75), а чистый экспорт падает на 10 млрд ₸. Одновременно рост цен на энергию и логистику повышает краткосрочные издержки на 12 ценовых пунктов. Потенциал Yₙ не меняется.",
-    en: "Government purchases rise by 10 bln ₸ (MPC = 0.75) while net exports fall by 10 bln ₸. Simultaneously, higher energy and logistics costs push short-run costs up by 12 price points. Potential Yₙ is unchanged."
+    type: "supply_sr", mpc: 0.75, dG: -25, dC: 0, dI: 0, dNX: 25, dSRAS: -12, dLRAS: 0,
+    ru: "Временное удешевление сырья и комплектующих снижает краткосрочные издержки на 12 ценовых пунктов (ΔSRAS = −12); сдвиги госзакупок −25 млрд ₸ и чистого экспорта +25 млрд ₸ компенсируют друг друга в ΔAD.",
+    en: "Cheaper raw materials and components lower short-run costs by 12 price points (ΔSRAS = −12); government purchases −25 bln ₸ and net exports +25 bln ₸ offset each other in ΔAD."
   },
   {
-    type: 'supply_sr', mpc: 0.75, dG: -20, dC: 0, dI: 0, dNX: 20, dSRAS: -10, dLRAS: 0,
-    ru: "Госзакупки сокращаются на 20 млрд ₸ (MPC = 0.75), чистый экспорт увеличивается на 20 млрд ₸, а временное удешевление сырья снижает краткосрочные издержки на 10 ценовых пунктов. Долгосрочный потенциал неизменен.",
-    en: "Government purchases drop by 20 bln ₸ (MPC = 0.75), net exports rise by 20 bln ₸, and cheaper raw materials reduce short-run costs by 10 price points. Long-run potential output stays constant."
+    type: "supply_lr", mpc: 0.75, dG: 0, dC: 20, dI: -20, dNX: 0, dSRAS: 0, dLRAS: 220,
+    ru: "Внедрение автоматизации и новых технологий повышает долгосрочный потенциал Yₙ на 220 млрд ₸ (ΔLRAS = +220); автономное потребление +20 млрд ₸ и инвестиции −20 млрд ₸ взаимно компенсируются в ΔAD.",
+    en: "Automation and new technologies raise long-run potential Yₙ by 220 bln ₸ (ΔLRAS = +220); autonomous consumption +20 bln ₸ and investment −20 bln ₸ offset each other in ΔAD."
   },
   {
-    type: 'supply_lr', mpc: 0.75, dG: 0, dC: 15, dI: -15, dNX: 0, dSRAS: 0, dLRAS: 120,
-    ru: "Автономное потребление растёт на 15 млрд ₸, автономные инвестиции снижаются на 15 млрд ₸ (MPC = 0.75), а внедрение новых технологий увеличивает долгосрочный потенциал Yₙ на 120 млрд ₸. Краткосрочные издержки не меняются.",
-    en: "Autonomous consumption rises by 15 bln ₸, autonomous investment falls by 15 bln ₸ (MPC = 0.75), and new technology expands long-run potential Yₙ by 120 bln ₸. Short-run costs do not shift."
+    type: "supply_lr", mpc: 0.75, dG: 0, dC: -30, dI: 30, dNX: 0, dSRAS: 0, dLRAS: -180,
+    ru: "Отток капитала и снижение инвестиционной активности сокращают долгосрочный потенциал Yₙ на 180 млрд ₸ (ΔLRAS = −180); автономное потребление −30 млрд ₸ и инвестиции +30 млрд ₸ компенсируют друг друга в ΔAD.",
+    en: "Capital outflow and weaker investment reduce long-run potential Yₙ by 180 bln ₸ (ΔLRAS = −180); autonomous consumption −30 bln ₸ and investment +30 bln ₸ offset each other in ΔAD."
   },
   {
-    type: 'supply_lr', mpc: 0.50, dG: 0, dC: -25, dI: 25, dNX: 0, dSRAS: 0, dLRAS: -100,
-    ru: "Автономное потребление падает на 25 млрд ₸, инвестиции растут на 25 млрд ₸ (MPC = 0.50), а отток капитала сокращает долгосрочный потенциал Yₙ на 100 млрд ₸. Шоков краткосрочных издержек нет.",
-    en: "Autonomous consumption drops by 25 bln ₸, investment rises by 25 bln ₸ (MPC = 0.50), and capital outflow reduces long-run potential Yₙ by 100 bln ₸. No short-run cost shocks occur."
+    type: "combo_ad_sras", mpc: 0.75, dG: 50, dC: -15, dI: 10, dNX: -25, dSRAS: 8, dLRAS: 0,
+    ru: "Госзакупки растут на 50 млрд ₸ (MPC = 0.75), потребление меняется на −15 млрд ₸, инвестиции — на +10 млрд ₸, чистый экспорт — на −25 млрд ₸, а рост зарплат поднимает краткосрочные издержки на 8 п. Потенциал Yₙ неизменен.",
+    en: "Government purchases rise by 50 bln ₸ (MPC = 0.75), consumption shifts by −15 bln ₸, investment by +10 bln ₸, net exports by −25 bln ₸, and wage growth raises short-run costs by 8 pts. Potential Yₙ is unchanged."
   },
   {
-    type: 'combo_ad_sras', mpc: 0.75, dG: 25, dC: -10, dI: -15, dNX: 0, dSRAS: 8, dLRAS: 0,
-    ru: "Госзакупки увеличиваются на 25 млрд ₸ (MPC = 0.75), автономное потребление снижается на 10 млрд ₸, инвестиции падают на 15 млрд ₸, а рост зарплат поднимает краткосрочные издержки на 8 ценовых пунктов. Потенциал Yₙ неизменен.",
-    en: "Government purchases rise by 25 bln ₸ (MPC = 0.75), autonomous consumption falls by 10 bln ₸, investment drops by 15 bln ₸, and wage growth raises short-run costs by 8 price points. Potential Yₙ is unchanged."
-  },
-  {
-    type: 'combo_ad_lras', mpc: 0.50, dG: -20, dC: 15, dI: 10, dNX: -5, dSRAS: 0, dLRAS: 140,
-    ru: "Запуск нового технопарка повышает долгосрочный потенциал Yₙ на 140 млрд ₸. Одновременно госзакупки меняются на −20 млрд ₸ (MPC = 0.50), потребление — на +15 млрд ₸, инвестиции — на +10 млрд ₸, чистый экспорт — на −5 млрд ₸.",
-    en: "Launching a new tech park raises long-run potential Yₙ by 140 bln ₸. Simultaneously, government purchases shift by −20 bln ₸ (MPC = 0.50), consumption by +15 bln ₸, investment by +10 bln ₸, and net exports by −5 bln ₸."
+    type: "combo_ad_lras", mpc: 0.50, dG: 65, dC: 30, dI: -15, dNX: 10, dSRAS: 0, dLRAS: 180,
+    ru: "Запуск нового технопарка повышает долгосрочный потенциал Yₙ на 180 млрд ₸ (ΔLRAS = +180), а госзакупки +65 млрд ₸ (MPC = 0.50), потребление +30 млрд ₸, инвестиции −15 млрд ₸ и чистый экспорт +10 млрд ₸ сдвигают AD.",
+    en: "Launching a new tech park raises long-run potential Yₙ by 180 bln ₸ (ΔLRAS = +180), while government purchases +65 bln ₸ (MPC = 0.50), consumption +30 bln ₸, investment −15 bln ₸, and net exports +10 bln ₸ shift AD."
   }
 ];
 
@@ -62,16 +57,42 @@ function getAdAsVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
   const idx = sid === 0 ? 0 : (sid - 1);
   const base = ADAS_SCENARIOS[idx % ADAS_SCENARIOS.length];
-  const roundStep = ((Math.floor(idx / ADAS_SCENARIOS.length) % 4) - 1) * 15;
+  const roundIdx = Math.floor(idx / ADAS_SCENARIOS.length) % 3;
+  const shiftMap = [-25, 0, 35];
+  const mod = shiftMap[roundIdx];
 
-  const extraRu = roundStep !== 0
-    ? ` Дополнительно чистый экспорт изменился на ${roundStep > 0 ? '+' : ''}${roundStep} млрд ₸.`
-    : '';
-  const extraEn = roundStep !== 0
-    ? ` Additionally, net exports shifted by ${roundStep > 0 ? '+' : ''}${roundStep} bln ₸.`
-    : '';
+  let dI = base.dI;
+  let dSRAS = base.dSRAS;
+  let dLRAS = base.dLRAS;
 
-  return { id: sid + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
+  if (base.type === "demand_g" || base.type === "combo_ad_sras") dI += mod;
+  else if (base.type === "supply_lr" || base.type === "combo_ad_lras") dLRAS += mod * 2;
+  else if (base.type === "supply_sr") dSRAS += (mod > 0 ? 6 : mod < 0 ? -6 : 0);
+
+  const extraRu = mod !== 0
+    ? (base.type === "supply_sr"
+      ? ` Дополнительный сдвиг краткосрочных издержек варианта: ${mod > 0 ? '+6' : '−6'} п.`
+      : base.type === "supply_lr" || base.type === "combo_ad_lras"
+        ? ` Дополнительный сдвиг потенциала Yₙ варианта: ${mod * 2 > 0 ? '+' : '−'}${Math.abs(mod * 2)} млрд ₸.`
+        : ` Дополнительное изменение автономных инвестиций ΔI варианта: ${mod > 0 ? '+' : '−'}${Math.abs(mod)} млрд ₸.`)
+    : "";
+
+  const extraEn = mod !== 0
+    ? (base.type === "supply_sr"
+      ? ` Additional variant short-run cost shift: ${mod > 0 ? '+6' : '−6'} pts.`
+      : base.type === "supply_lr" || base.type === "combo_ad_lras"
+        ? ` Additional variant potential Yₙ shift: ${mod * 2 > 0 ? '+' : '−'}${Math.abs(mod * 2)} bln ₸.`
+        : ` Additional variant autonomous investment ΔI shift: ${mod > 0 ? '+' : '−'}${Math.abs(mod)} bln ₸.`)
+    : "";
+
+  return {
+    id: sid + 1,
+    dI,
+    dSRAS,
+    dLRAS,
+    textRu: base.ru + extraRu,
+    textEn: base.en + extraEn
+  };
 }
 
 function mountAdAsTask(containerEl, studentId, lang = 'ru') {
@@ -105,8 +126,8 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
             <p class="text-slate-200 mb-2">${isEn ? v.textEn : v.textRu}</p>
             <div class="text-[11px] text-amber-300/90 font-mono bg-[#151922] p-2 rounded border border-slate-800">
               ${isEn
-                ? 'Determine which curves shift, in which direction (+ or −), and by how much (multiplier applies to autonomous spending ΔG + ΔC).'
-                : 'Определите, какие кривые сдвигаются, в какую сторону (+ или −) и на какую величину (мультипликатор — для автономных расходов ΔG + ΔC).'}
+                ? 'Determine which curves shift, in which direction (+ or −), and by how much (multiplier 1/(1−MPC) applies to autonomous ΔG + ΔC).'
+                : 'Определите, какие кривые сдвигаются, в какую сторону (+ или −) и на какую величину (мультипликатор 1/(1−MPC) применяется к ΔG + ΔC).'}
             </div>
           </div>
 
@@ -313,8 +334,9 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
 // ============================================================================
 const MONETARY_CASES = [
   {
-    countryRu: "США (Федеральная резервная система, ФРС)",
-    countryEn: "United States (Federal Reserve, Fed)",
+    target: "M2",
+    countryRu: "США (Федеральная резервная система, ФРС) — расчёт агрегата M2",
+    countryEn: "United States (Federal Reserve, Fed) — M2 aggregate calculation",
     unit: "млрд $", unitEn: "bln $",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении вне банков", nameEn: "Currency outside banks", val: 240 },
@@ -325,8 +347,9 @@ const MONETARY_CASES = [
     ]
   },
   {
-    countryRu: "Казахстан (Национальный Банк РК)",
-    countryEn: "Kazakhstan (National Bank of Kazakhstan, NBK)",
+    target: "M3",
+    countryRu: "Казахстан (Национальный Банк РК) — расчёт агрегата M3",
+    countryEn: "Kazakhstan (National Bank of Kazakhstan, NBK) — M3 aggregate calculation",
     unit: "млрд ₸", unitEn: "bln ₸",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении вне банков", nameEn: "Cash in circulation outside banks", val: 490 },
@@ -337,8 +360,9 @@ const MONETARY_CASES = [
     ]
   },
   {
-    countryRu: "Еврозона (Европейский центральный банк, ЕЦБ)",
-    countryEn: "Euro Area (European Central Bank, ECB)",
+    target: "M3",
+    countryRu: "Еврозона (Европейский центральный банк, ЕЦБ) — расчёт агрегата M3",
+    countryEn: "Euro Area (European Central Bank, ECB) — M3 aggregate calculation",
     unit: "млрд €", unitEn: "bln €",
     items: [
       { id: "i1", nameRu: "Банкноты и монеты в обращении", nameEn: "Banknotes and coins in circulation", val: 160 },
@@ -349,8 +373,9 @@ const MONETARY_CASES = [
     ]
   },
   {
-    countryRu: "Китай (Народный банк Китая, PBoC)",
-    countryEn: "China (People's Bank of China, PBoC)",
+    target: "M2",
+    countryRu: "Китай (Народный банк Китая, PBoC) — расчёт агрегата M2",
+    countryEn: "China (People's Bank of China, PBoC) — M2 aggregate calculation",
     unit: "трлн ¥", unitEn: "trn ¥",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении (вне банков)", nameEn: "Currency in circulation outside banks", val: 15 },
@@ -361,8 +386,9 @@ const MONETARY_CASES = [
     ]
   },
   {
-    countryRu: "Швейцария (Швейцарский национальный банк, SNB)",
-    countryEn: "Switzerland (Swiss National Bank, SNB)",
+    target: "M3",
+    countryRu: "Швейцария (Швейцарский национальный банк, SNB) — расчёт агрегата M3",
+    countryEn: "Switzerland (Swiss National Bank, SNB) — M3 aggregate calculation",
     unit: "млрд CHF", unitEn: "bln CHF",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении", nameEn: "Currency in circulation", val: 110 },
@@ -378,7 +404,8 @@ function getMonetaryVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
   const idx = sid === 0 ? 0 : (sid - 1);
   const base = MONETARY_CASES[idx % MONETARY_CASES.length];
-  const mult = 1 + (Math.floor(idx / MONETARY_CASES.length) % 4) * 0.5;
+  const mults = [1, 1.25, 1.75, 2.2];
+  const mult = mults[Math.floor(idx / MONETARY_CASES.length) % mults.length];
 
   return {
     id: sid + 1,
@@ -413,8 +440,8 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
             <div class="font-bold text-emerald-300 mb-1">${isEn ? v.countryEn : v.countryRu}</div>
             <p class="text-slate-300">
               ${isEn
-                ? 'Choose the category for each instrument on the left and watch how the flow forms on the diagram.'
-                : 'Выберите категорию для каждого инструмента слева и посмотрите, как выстраивается поток на схеме.'}
+                ? `Choose the category for each instrument on the left and enter the resulting ${v.target} aggregate.`
+                : `Выберите категорию для каждого инструмента слева и введите итоговое значение агрегата ${v.target}.`}
             </p>
           </div>
 
@@ -488,7 +515,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn ? `Step 2 (5 pts): Enter resulting aggregate value (${v.unitEn}):` : `Шаг 2 (5 б.): Введите итоговое значение агрегата (${v.unit}):`}
+                ${isEn ? `Step 2 (5 pts): Enter resulting ${v.target} value (${v.unitEn}):` : `Шаг 2 (5 б.): Введите итоговое значение ${v.target} (${v.unit}):`}
               </label>
               <input type="number" step="1" id="m4-input-agg" value="${initNum}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите числовое значение'}"
