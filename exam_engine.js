@@ -1,7 +1,7 @@
 /**
  * Единый движок финального экзамена по Экономике (AlmaU)
  * - Тестовый профиль #0: Замотина Дарья Астемировна (ТЕСТ)
- * - Список студентов + 20 записей утреннего потока
+ * - Список студентов (21 запись из перечня + тестовый профиль #0)
  * - Таймер 50:00 + перетаскиваемый калькулятор + античитинг
  * - Переключатель языков RU / EN
  * - Отправка сырых черновиков на серверную проверку в Google Apps Script
@@ -14,27 +14,27 @@ const EXAM_PENALTY_3_LEAVES = 15;
 
 const STUDENTS_EXAM = [
   { id: 0, name: "Замотина Дарья Астемировна (ТЕСТ)" },
-  { id: 91, name: "Абдихай Салтанат Жалғасқызы" },
-  { id: 92, name: "Абдрахманов Бабур Хамза улы" },
-  { id: 93, name: "Адильхан Надия Берікқызы" },
-  { id: 94, name: "Альдада Хебаталла с.м." },
-  { id: 95, name: "Бахытов Алимжан Бахыткалиулы" },
-  { id: 96, name: "Белачев Нигус Дамте" },
-  { id: 97, name: "Жұмажан Осман Дарменұлы" },
-  { id: 98, name: "Замотина Дарья Астемировна (Отчислен)" },
-  { id: 99, name: "Кабдрахманова Ажар Ниязовна" },
-  { id: 100, name: "Ким Есфирь Севастьяновна" },
-  { id: 101, name: "Кожахметова Малика Азаматовна" },
-  { id: 102, name: "Көшкінбай Айару Арманқызы" },
-  { id: 103, name: "Сериккалиева Еңлік Думанқызы" },
-  { id: 104, name: "Степанченко Савелий Дмитриевич" },
-  { id: 105, name: "Сулейменова Айдана Нурлановна" },
-  { id: 106, name: "Толстова Эвелина Евгеньевна" },
-  { id: 107, name: "Хирана Касита Путри" },
-  { id: 108, name: "Хусаинова Адия Галимовна" },
-  { id: 109, name: "Шабанов Анварбек" },
-  { id: 110, name: "Югай Ксения Альбертовна" },
-  { id: 111, name: "Джұмағұл Әмірлан Мағауияұлы" }
+  { id: 1, name: "Абдихай Салтанат Жалғасқызы" },
+  { id: 2, name: "Абдрахманов Бабур Хамза улы" },
+  { id: 3, name: "Адильхан Надия Берікқызы" },
+  { id: 4, name: "Альдада Хебаталла с.м." },
+  { id: 5, name: "Бахытов Алимжан Бахыткалиулы" },
+  { id: 6, name: "Белачев Нигус Дамте" },
+  { id: 7, name: "Жұмажан Осман Дарменұлы" },
+  { id: 8, name: "Замотина Дарья Астемировна (Отчислен)" },
+  { id: 9, name: "Кабдрахманова Ажар Ниязовна" },
+  { id: 10, name: "Ким Есфирь Севастьяновна" },
+  { id: 11, name: "Кожахметова Малика Азаматовна" },
+  { id: 12, name: "Көшкінбай Айару Арманқызы" },
+  { id: 13, name: "Сериккалиева Еңлік Думанқызы" },
+  { id: 14, name: "Степанченко Савелий Дмитриевич" },
+  { id: 15, name: "Сулейменова Айдана Нурлановна" },
+  { id: 16, name: "Толстова Эвелина Евгеньевна" },
+  { id: 17, name: "Хирана Касита Путри" },
+  { id: 18, name: "Хусаинова Адия Галимовна" },
+  { id: 19, name: "Шабанов Анварбек" },
+  { id: 20, name: "Югай Ксения Альбертовна" },
+  { id: 21, name: "Джұмағұл Әмірлан Мағауияұлы" }
 ];
 
 const I18N = {
@@ -228,7 +228,8 @@ function initStudentDropdown() {
   const st = getExamState();
   const dict = I18N[st.lang || 'ru'];
 
-  sel.innerHTML = `<option value="-1" ${st.studentId < 0 ? 'selected' : ''} disabled>${dict.selectPlaceholder}</option>` +
+  sel.innerHTML =
+    `<option value="-1" ${st.studentId < 0 ? 'selected' : ''} disabled>${dict.selectPlaceholder}</option>` +
     STUDENTS_EXAM.map(s => `<option value="${s.id}" ${s.id === st.studentId ? 'selected' : ''}>#${s.id} — ${s.name}</option>`).join('');
 
   sel.disabled = Boolean(st.lockedStudent && st.studentId > 0);
@@ -403,13 +404,7 @@ function initProctoring() {
   });
 }
 
-window.ExamEngine = {
-  saveDraft,
-  getDraft,
-  updateWordBadge
-};
-
-document.addEventListener('DOMContentLoaded', () => {
+function bootExamEngine() {
   initTabs();
   initStudentDropdown();
   startTimer50();
@@ -420,11 +415,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCalc = document.getElementById('btn-open-calc');
   const btnSubmit = document.getElementById('btn-submit-all');
 
-  if (btnRu) btnRu.addEventListener('click', () => applyLanguage('ru'));
-  if (btnEn) btnEn.addEventListener('click', () => applyLanguage('en'));
-  if (btnCalc) btnCalc.addEventListener('click', toggleCalculator);
-  if (btnSubmit) btnSubmit.addEventListener('click', submitFullExam);
+  if (btnRu && !btnRu.dataset.boundClick) {
+    btnRu.dataset.boundClick = "1";
+    btnRu.addEventListener('click', () => applyLanguage('ru'));
+  }
+  if (btnEn && !btnEn.dataset.boundClick) {
+    btnEn.dataset.boundClick = "1";
+    btnEn.addEventListener('click', () => applyLanguage('en'));
+  }
+  if (btnCalc && !btnCalc.dataset.boundClick) {
+    btnCalc.dataset.boundClick = "1";
+    btnCalc.addEventListener('click', toggleCalculator);
+  }
+  if (btnSubmit && !btnSubmit.dataset.boundClick) {
+    btnSubmit.dataset.boundClick = "1";
+    btnSubmit.addEventListener('click', submitFullExam);
+  }
 
   const st = getExamState();
   applyLanguage(st.lang || 'ru');
-});
+}
+
+window.ExamEngine = {
+  saveDraft,
+  getDraft,
+  updateWordBadge,
+  initStudentDropdown,
+  bootExamEngine
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootExamEngine);
+} else {
+  bootExamEngine();
+}
