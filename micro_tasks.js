@@ -583,7 +583,8 @@ function getRegulationVariant(studentId) {
   const a = [100, 120, 140][idx % 3];
   const mc = [25, 30, 35][Math.floor(idx / 3) % 3];
   const pm = (a + mc) / 2;
-  const ph = mc + 10 + ((idx * 5) % Math.max(10, pm - mc - 10));
+  const span = Math.max(10, pm - mc - 10);
+  const ph = mc + 10 + ((idx * 5) % span);
 
   return { id: sid + 1, titleRu: `${sid + 1}. ${sc.ru}`, titleEn: `${sid + 1}. ${sc.en}`, a, mc, ph };
 }
