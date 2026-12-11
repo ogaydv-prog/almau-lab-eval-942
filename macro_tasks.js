@@ -1,7 +1,7 @@
 /**
  * Клиентский модуль макроэкономических заданий (RU / EN)
- * Волна 1 (ID 1..42): базовые сценарии.
- * Волна 2 (ID >= 43 и ID 0 ТЕСТ): комбинированные шоки AD + SRAS + LRAS без подсказок на табло.
+ * - Волна 1 (ID 1..42): базовые сценарии.
+ * - Волна 2 (ID >= 43 и ID 0 ТЕСТ): комбинированные шоки AD + SRAS + LRAS без подсказок на табло.
  */
 
 const MACRO_ADV_IDS = [11, 13, 18, 19, 27, 29, 44, 53, 54, 65, 66, 71, 79, 81, 83, 89, 90];
@@ -377,7 +377,7 @@ const MONETARY_CASES = [
   {
     countryRu: "США (Федеральная резервная система, ФРС)",
     countryEn: "United States (Federal Reserve, Fed)",
-    unit: "млрд $", unitEn: "bln $", targetAgg: "M2",
+    unit: "млрд $", unitEn: "bln $",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении вне банков", nameEn: "Currency outside banks", val: 240 },
       { id: "i2", nameRu: "Депозиты до востребования (чековые счета)", nameEn: "Demand / checking deposits", val: 720 },
@@ -389,7 +389,7 @@ const MONETARY_CASES = [
   {
     countryRu: "Казахстан (Национальный Банк РК)",
     countryEn: "Kazakhstan (National Bank of Kazakhstan, NBK)",
-    unit: "млрд ₸", unitEn: "bln ₸", targetAgg: "M3",
+    unit: "млрд ₸", unitEn: "bln ₸",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении вне банков", nameEn: "Cash in circulation outside banks", val: 490 },
       { id: "i2", nameRu: "Переводимые депозиты в тенге (до востребования)", nameEn: "Transferable deposits in KZT", val: 710 },
@@ -401,7 +401,7 @@ const MONETARY_CASES = [
   {
     countryRu: "Еврозона (Европейский центральный банк, ЕЦБ)",
     countryEn: "Euro Area (European Central Bank, ECB)",
-    unit: "млрд €", unitEn: "bln €", targetAgg: "M3",
+    unit: "млрд €", unitEn: "bln €",
     items: [
       { id: "i1", nameRu: "Банкноты и монеты в обращении", nameEn: "Banknotes and coins in circulation", val: 160 },
       { id: "i2", nameRu: "Депозиты овернайт (текущие счета)", nameEn: "Overnight deposits", val: 970 },
@@ -413,7 +413,7 @@ const MONETARY_CASES = [
   {
     countryRu: "Китай (Народный банк Китая, PBoC)",
     countryEn: "China (People's Bank of China, PBoC)",
-    unit: "трлн ¥", unitEn: "trn ¥", targetAgg: "M2",
+    unit: "трлн ¥", unitEn: "trn ¥",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении (вне банков)", nameEn: "Currency in circulation outside banks", val: 15 },
       { id: "i2", nameRu: "Расчётные депозиты предприятий до востребования", nameEn: "Corporate demand deposits", val: 62 },
@@ -425,7 +425,7 @@ const MONETARY_CASES = [
   {
     countryRu: "Швейцария (Швейцарский национальный банк, SNB)",
     countryEn: "Switzerland (Swiss National Bank, SNB)",
-    unit: "млрд CHF", unitEn: "bln CHF", targetAgg: "M3",
+    unit: "млрд CHF", unitEn: "bln CHF",
     items: [
       { id: "i1", nameRu: "Наличные деньги в обращении", nameEn: "Currency in circulation", val: 110 },
       { id: "i2", nameRu: "Депозиты до востребования резидентов", nameEn: "Sight deposits of residents", val: 960 },
@@ -477,8 +477,8 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
             <div class="font-bold text-emerald-300 mb-1">${isEn ? v.countryEn : v.countryRu}</div>
             <p class="text-slate-300">
               ${isEn
-                ? 'Route each financial instrument to its proper liquidity tier (M0, M1, M2, M3, or Not published in this jurisdiction) to build the Sankey hierarchy.'
-                : 'Распределите каждый финансовый инструмент по соответствующему уровню ликвидности (M0, M1, M2, M3 или Не публикуется в данной стране), чтобы построить диаграмму Санки.'}
+                ? 'Choose the category for each instrument on the left and watch how the flow forms on the diagram.'
+                : 'Выберите категорию для каждого инструмента слева и посмотрите, как выстраивается поток на схеме.'}
             </p>
           </div>
 
@@ -497,7 +497,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
                     <option value="M1" ${cur==='M1'?'selected':''}>M1</option>
                     <option value="M2" ${cur==='M2'?'selected':''}>M2</option>
                     <option value="M3" ${cur==='M3'?'selected':''}>M3</option>
-                    <option value="EXCL" ${cur==='EXCL'?'selected':''}>${isEn ? 'Not published' : 'Не публ.'}</option>
+                    <option value="EXCL" ${cur==='EXCL'?'selected':''}>${isEn ? 'Excluded' : 'Вне агрегатов'}</option>
                   </select>
                 </div>
               `;
@@ -510,9 +510,9 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
         <div>
           <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
             <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider">
-              ${isEn ? 'Liquidity Architecture • Sankey Flow' : 'Архитектура ликвидности • Диаграмма Санки'}
+              ${isEn ? 'Sankey Flow Diagram' : 'Диаграмма потоков (Санки)'}
             </h2>
-            <span class="text-[10px] font-mono text-slate-400">${isEn ? 'Narrow → Broad Money' : 'Узкие → Широкие деньги'}</span>
+            <span class="text-[10px] font-mono text-slate-400">${isEn ? 'Interactive build' : 'Строится по выбору'}</span>
           </div>
 
           <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
@@ -521,19 +521,19 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
 
           <div class="grid grid-cols-4 gap-2 mt-2.5 text-center">
             <div class="bg-[#0e1015] border border-amber-500/30 rounded-lg p-1.5">
-              <div class="text-[10px] text-slate-400">M0</div>
+              <div class="text-[10px] text-slate-400">#1</div>
               <div class="mono text-xs font-bold text-amber-400" id="m4-tot-m0">0</div>
             </div>
             <div class="bg-[#0e1015] border border-sky-500/30 rounded-lg p-1.5">
-              <div class="text-[10px] text-slate-400">M1</div>
+              <div class="text-[10px] text-slate-400">#2</div>
               <div class="mono text-xs font-bold text-sky-400" id="m4-tot-m1">0</div>
             </div>
             <div class="bg-[#0e1015] border border-emerald-500/30 rounded-lg p-1.5">
-              <div class="text-[10px] text-slate-400">M2</div>
+              <div class="text-[10px] text-slate-400">#3</div>
               <div class="mono text-xs font-bold text-emerald-400" id="m4-tot-m2">0</div>
             </div>
             <div class="bg-[#0e1015] border border-purple-500/30 rounded-lg p-1.5">
-              <div class="text-[10px] text-slate-400">M3</div>
+              <div class="text-[10px] text-slate-400">#4</div>
               <div class="mono text-xs font-bold text-purple-400" id="m4-tot-m3">0</div>
             </div>
           </div>
@@ -552,7 +552,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                ${isEn ? `Step 2 (5 pts): Calculate total broad money aggregate ${v.targetAgg} (${v.unitEn}):` : `Шаг 2 (5 б.): Рассчитайте итоговую величину агрегата ${v.targetAgg} (${v.unit}):`}
+                ${isEn ? `Step 2 (5 pts): Enter resulting aggregate value (${v.unitEn}):` : `Шаг 2 (5 б.): Введите итоговое значение агрегата (${v.unit}):`}
               </label>
               <input type="number" step="1" id="m4-input-agg" value="${initNum}"
                      placeholder="${isEn ? 'Enter numeric value' : 'Введите числовое значение'}"
@@ -567,7 +567,7 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
                 <span id="m4-word-badge" class="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700">0</span>
               </div>
               <textarea id="m4-essay"
-                        placeholder="${isEn ? 'Explain the liquidity hierarchy and specific aggregate rules for this country (30–50 words)...' : 'Объясните принцип убывания ликвидности и особенности состава агрегатов для данной страны (30–50 слов)...'}"
+                        placeholder="${isEn ? 'In your own words: how did you group the items, what went into your total, and what stayed outside? (30–50 words)' : 'Своими словами: по какому принципу вы распределили статьи, что вошло в расчёт и что осталось за его рамками? (30–50 слов)'}"
                         class="w-full h-24 resize-none overflow-y-auto bg-[#161a23] border border-slate-700 rounded-lg p-2 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-sky-400">${initEssay}</textarea>
             </div>
           </div>
@@ -652,7 +652,6 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
 
     Object.entries(nodes).forEach(([k, n]) => {
       html += `<rect x="${n.x - 16}" y="${n.y - 22}" width="32" height="44" rx="6" fill="${n.col}" stroke="#f8fafc" stroke-width="1.5"/>
-               <text x="${n.x}" y="${n.y - 27}" fill="${n.col}" font-size="11" font-weight="bold" text-anchor="middle">${k}</text>
                <text x="${n.x}" y="${n.y + 34}" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">${w2 ? '' : n.val}</text>`;
     });
 
