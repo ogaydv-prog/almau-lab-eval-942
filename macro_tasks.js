@@ -1,55 +1,60 @@
 /**
  * Клиентский модуль макроэкономических заданий (RU / EN)
  * Единый режим для всей группы и проверки:
- * - Задание 3: модель AD–SRAS–LRAS
+ * - Задание 3: модель AD–SRAS–LRAS (разнообразные компоненты ΔG, ΔC, ΔI, ΔNX и знаки по вариантам)
  * - Задание 4: денежные агрегаты + диаграмма потоков (Санки)
  */
 
 const ADAS_SCENARIOS = [
   {
-    type: 'demand_g', mpc: 0.75, dG: 40, dC: 0, dI: 40, dNX: -40, dSRAS: 0, dLRAS: 0,
-    ru: "Правительство увеличивает госзакупки на 40 млрд ₸ при предельной склонности к потреблению MPC = 0.75. Одновременно автономные инвестиции растут на 40 млрд ₸, а чистый экспорт снижается на 40 млрд ₸. Краткосрочные издержки и потенциал экономики неизменны.",
-    en: "The government increases purchases by 40 bln ₸ with marginal propensity to consume MPC = 0.75. Simultaneously, autonomous investment rises by 40 bln ₸ while net exports fall by 40 bln ₸. Short-run costs and potential output remain unchanged."
+    type: 'demand_g', mpc: 0.75, dG: 20, dC: -15, dI: 10, dNX: -25, dSRAS: 0, dLRAS: 0,
+    ru: "Госзакупки увеличиваются на 20 млрд ₸ при MPC = 0.75. Одновременно автономные инвестиции растут на 10 млрд ₸, автономное потребление снижается на 15 млрд ₸, а чистый экспорт падает на 25 млрд ₸. Краткосрочные издержки и потенциал Yₙ не меняются.",
+    en: "Government purchases rise by 20 bln ₸ with MPC = 0.75. Simultaneously, autonomous investment increases by 10 bln ₸, autonomous consumption drops by 15 bln ₸, and net exports fall by 25 bln ₸. Short-run costs and potential Yₙ stay unchanged."
   },
   {
-    type: 'demand_g', mpc: 0.80, dG: 40, dC: -60, dI: 20, dNX: 0, dSRAS: 0, dLRAS: 0,
-    ru: "Госзакупки расширяются на 40 млрд ₸ (MPC = 0.80). На фоне роста процентных ставок потребительские расходы сокращаются на 60 млрд ₸, а автономные инвестиции увеличиваются на 20 млрд ₸. Издержки фирм и долгосрочный потенциал не меняются.",
-    en: "Government purchases expand by 40 bln ₸ (MPC = 0.80). Amid tighter credit, autonomous consumption drops by 60 bln ₸ while autonomous investment rises by 20 bln ₸. Firm input costs and potential GDP stay constant."
+    type: 'demand_g', mpc: 0.80, dG: -25, dC: 20, dI: -15, dNX: 10, dSRAS: 0, dLRAS: 0,
+    ru: "Бюджетные расходы сокращаются на 25 млрд ₸ (MPC = 0.80). При этом автономное потребление растёт на 20 млрд ₸, автономные инвестиции снижаются на 15 млрд ₸, а чистый экспорт увеличивается на 10 млрд ₸. Шоков предложения нет.",
+    en: "Government spending is cut by 25 bln ₸ (MPC = 0.80). Meanwhile, autonomous consumption rises by 20 bln ₸, autonomous investment falls by 15 bln ₸, and net exports increase by 10 bln ₸. There are no supply shocks."
   },
   {
-    type: 'demand_g', mpc: 0.50, dG: -60, dC: -40, dI: 0, dNX: 40, dSRAS: 0, dLRAS: 0,
-    ru: "Бюджетная консолидация сокращает госзакупки на 60 млрд ₸ при MPC = 0.50. Автономное потребление падает на 40 млрд ₸, но ослабление курса увеличивает чистый экспорт на 40 млрд ₸. Шоков предложения нет.",
-    en: "Fiscal consolidation cuts government purchases by 60 bln ₸ with MPC = 0.50. Autonomous consumption drops by 40 bln ₸, while currency depreciation boosts net exports by 40 bln ₸. No supply shocks occur."
+    type: 'demand_g', mpc: 0.50, dG: 30, dC: -20, dI: -25, dNX: 15, dSRAS: 0, dLRAS: 0,
+    ru: "Госзакупки растут на 30 млрд ₸ при MPC = 0.50. Автономное потребление уменьшается на 20 млрд ₸, инвестиции падают на 25 млрд ₸, но чистый экспорт увеличивается на 15 млрд ₸. Издержки и потенциал экономики неизменны.",
+    en: "Government purchases rise by 30 bln ₸ with MPC = 0.50. Autonomous consumption falls by 20 bln ₸, investment drops by 25 bln ₸, while net exports increase by 15 bln ₸. Costs and potential output remain unchanged."
   },
   {
-    type: 'supply_sr', mpc: 0.75, dG: 0, dC: 0, dI: 0, dNX: 0, dSRAS: 12, dLRAS: 0,
-    ru: "Резкое удорожание электроэнергии и логистики повышает краткосрочные издержки компаний на 12 ценовых пунктов. Потенциал экономики и совокупный спрос не меняются.",
-    en: "A sharp spike in electricity and logistics tariffs raises short-run firm costs by 12 price index points. Long-run potential output and aggregate demand remain unchanged."
+    type: 'demand_g', mpc: 0.60, dG: -15, dC: 25, dI: 20, dNX: -10, dSRAS: 0, dLRAS: 0,
+    ru: "Госзакупки сокращаются на 15 млрд ₸ (MPC = 0.60), но автономное потребление растёт на 25 млрд ₸, инвестиции — на 20 млрд ₸, а чистый экспорт снижается на 10 млрд ₸. Сдвигов SRAS и LRAS нет.",
+    en: "Government purchases fall by 15 bln ₸ (MPC = 0.60), while autonomous consumption rises by 25 bln ₸, investment increases by 20 bln ₸, and net exports decline by 10 bln ₸. No SRAS or LRAS shifts occur."
   },
   {
-    type: 'supply_sr', mpc: 0.75, dG: 0, dC: 0, dI: 0, dNX: 0, dSRAS: -10, dLRAS: 0,
-    ru: "Временное снижение мировых цен на импортное сырьё снижает краткосрочные производственные издержки на 10 ценовых пунктов без изменения технологического потенциала страны.",
-    en: "A temporary drop in global imported raw material prices reduces short-run production costs by 10 price index points without altering long-run potential capacity."
+    type: 'supply_sr', mpc: 0.75, dG: 10, dC: 0, dI: 0, dNX: -10, dSRAS: 12, dLRAS: 0,
+    ru: "Госзакупки растут на 10 млрд ₸ (MPC = 0.75), а чистый экспорт падает на 10 млрд ₸. Одновременно рост цен на энергию и логистику повышает краткосрочные издержки на 12 ценовых пунктов. Потенциал Yₙ не меняется.",
+    en: "Government purchases rise by 10 bln ₸ (MPC = 0.75) while net exports fall by 10 bln ₸. Simultaneously, higher energy and logistics costs push short-run costs up by 12 price points. Potential Yₙ is unchanged."
   },
   {
-    type: 'supply_lr', mpc: 0.75, dG: 0, dC: 0, dI: 0, dNX: 0, dSRAS: 0, dLRAS: 200,
-    ru: "Массовое внедрение промышленного ИИ и приток квалифицированных инженеров увеличивают долгосрочный производственный потенциал экономики (Yₙ) на 200 млрд ₸ при стабильном спросе и неизменных краткосрочных ценах издержек.",
-    en: "Widespread industrial AI adoption and skilled engineering inflows expand long-run potential output (Yₙ) by 200 bln ₸ while aggregate demand and short-run cost schedules stay unchanged."
+    type: 'supply_sr', mpc: 0.75, dG: -20, dC: 0, dI: 0, dNX: 20, dSRAS: -10, dLRAS: 0,
+    ru: "Госзакупки сокращаются на 20 млрд ₸ (MPC = 0.75), чистый экспорт увеличивается на 20 млрд ₸, а временное удешевление сырья снижает краткосрочные издержки на 10 ценовых пунктов. Долгосрочный потенциал неизменен.",
+    en: "Government purchases drop by 20 bln ₸ (MPC = 0.75), net exports rise by 20 bln ₸, and cheaper raw materials reduce short-run costs by 10 price points. Long-run potential output stays constant."
   },
   {
-    type: 'supply_lr', mpc: 0.75, dG: 0, dC: 0, dI: 0, dNX: 0, dSRAS: 0, dLRAS: -160,
-    ru: "Истощение сырьевой базы и отток капитала сокращают долгосрочный потенциальный ВВП страны на 160 млрд ₸. Совокупный спрос и краткосрочная кривая предложения не сдвигаются.",
-    en: "Resource depletion and capital outflow reduce the economy's long-run potential GDP by 160 bln ₸. Aggregate demand and short-run supply schedules do not shift."
+    type: 'supply_lr', mpc: 0.75, dG: 0, dC: 15, dI: -15, dNX: 0, dSRAS: 0, dLRAS: 120,
+    ru: "Автономное потребление растёт на 15 млрд ₸, автономные инвестиции снижаются на 15 млрд ₸ (MPC = 0.75), а внедрение новых технологий увеличивает долгосрочный потенциал Yₙ на 120 млрд ₸. Краткосрочные издержки не меняются.",
+    en: "Autonomous consumption rises by 15 bln ₸, autonomous investment falls by 15 bln ₸ (MPC = 0.75), and new technology expands long-run potential Yₙ by 120 bln ₸. Short-run costs do not shift."
   },
   {
-    type: 'combo_ad_sras', mpc: 0.75, dG: 40, dC: 0, dI: 0, dNX: -40, dSRAS: 8, dLRAS: 0,
-    ru: "Государство увеличивает закупки на 40 млрд ₸ (MPC = 0.75), но чистый экспорт падает на 40 млрд ₸. Одновременно рост зарплат сдвигает краткосрочные издержки вверх на 8 ценовых пунктов. Потенциал Yₙ не изменился.",
-    en: "The state raises purchases by 40 bln ₸ (MPC = 0.75), while net exports fall by 40 bln ₸. Simultaneously, wage pressure pushes short-run costs up by 8 price index points. Potential output Yₙ is unchanged."
+    type: 'supply_lr', mpc: 0.50, dG: 0, dC: -25, dI: 25, dNX: 0, dSRAS: 0, dLRAS: -100,
+    ru: "Автономное потребление падает на 25 млрд ₸, инвестиции растут на 25 млрд ₸ (MPC = 0.50), а отток капитала сокращает долгосрочный потенциал Yₙ на 100 млрд ₸. Шоков краткосрочных издержек нет.",
+    en: "Autonomous consumption drops by 25 bln ₸, investment rises by 25 bln ₸ (MPC = 0.50), and capital outflow reduces long-run potential Yₙ by 100 bln ₸. No short-run cost shocks occur."
   },
   {
-    type: 'combo_ad_lras', mpc: 0.50, dG: 60, dC: 40, dI: 0, dNX: 0, dSRAS: 0, dLRAS: 160,
-    ru: "Запуск национального технопарка увеличивает долгосрочный потенциал экономики (Yₙ) на 160 млрд ₸. Одновременно госзакупки растут на 60 млрд ₸ (MPC = 0.50), а автономное потребление — на 40 млрд ₸.",
-    en: "A national tech-park launch expands long-run potential output (Yₙ) by 160 bln ₸. At the same time, government purchases grow by 60 bln ₸ (MPC = 0.50) and autonomous consumption rises by 40 bln ₸."
+    type: 'combo_ad_sras', mpc: 0.75, dG: 25, dC: -10, dI: -15, dNX: 0, dSRAS: 8, dLRAS: 0,
+    ru: "Госзакупки увеличиваются на 25 млрд ₸ (MPC = 0.75), автономное потребление снижается на 10 млрд ₸, инвестиции падают на 15 млрд ₸, а рост зарплат поднимает краткосрочные издержки на 8 ценовых пунктов. Потенциал Yₙ неизменен.",
+    en: "Government purchases rise by 25 bln ₸ (MPC = 0.75), autonomous consumption falls by 10 bln ₸, investment drops by 15 bln ₸, and wage growth raises short-run costs by 8 price points. Potential Yₙ is unchanged."
+  },
+  {
+    type: 'combo_ad_lras', mpc: 0.50, dG: -20, dC: 15, dI: 10, dNX: -5, dSRAS: 0, dLRAS: 140,
+    ru: "Запуск нового технопарка повышает долгосрочный потенциал Yₙ на 140 млрд ₸. Одновременно госзакупки меняются на −20 млрд ₸ (MPC = 0.50), потребление — на +15 млрд ₸, инвестиции — на +10 млрд ₸, чистый экспорт — на −5 млрд ₸.",
+    en: "Launching a new tech park raises long-run potential Yₙ by 140 bln ₸. Simultaneously, government purchases shift by −20 bln ₸ (MPC = 0.50), consumption by +15 bln ₸, investment by +10 bln ₸, and net exports by −5 bln ₸."
   }
 ];
 
@@ -57,22 +62,13 @@ function getAdAsVariant(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
   const idx = sid === 0 ? 0 : (sid - 1);
   const base = ADAS_SCENARIOS[idx % ADAS_SCENARIOS.length];
-  const scaleShift = ((Math.floor(idx / ADAS_SCENARIOS.length) % 3) - 1) * 40;
+  const roundStep = ((Math.floor(idx / ADAS_SCENARIOS.length) % 4) - 1) * 15;
 
-  const extraRu = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
-    ? ` Дополнительно автономное потребление изменилось на ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
-    : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
-    ? ` Поправка к изменению потенциала Yₙ: ${scaleShift > 0 ? '+' : ''}${scaleShift} млрд ₸.`
-    : scaleShift !== 0 && base.type === 'supply_sr'
-    ? ` Дополнительная корректировка издержек: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} п.`
+  const extraRu = roundStep !== 0
+    ? ` Дополнительно чистый экспорт изменился на ${roundStep > 0 ? '+' : ''}${roundStep} млрд ₸.`
     : '';
-
-  const extraEn = scaleShift !== 0 && (base.type === 'demand_g' || base.type === 'combo_ad_sras')
-    ? ` Additionally, autonomous consumption shifted by ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
-    : scaleShift !== 0 && (base.type === 'supply_lr' || base.type === 'combo_ad_lras')
-    ? ` Additional potential Yₙ adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift} bln ₸.`
-    : scaleShift !== 0 && base.type === 'supply_sr'
-    ? ` Additional cost adjustment: ${scaleShift > 0 ? '+' : ''}${scaleShift / 20} pts.`
+  const extraEn = roundStep !== 0
+    ? ` Additionally, net exports shifted by ${roundStep > 0 ? '+' : ''}${roundStep} bln ₸.`
     : '';
 
   return { id: sid + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
@@ -109,8 +105,8 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
             <p class="text-slate-200 mb-2">${isEn ? v.textEn : v.textRu}</p>
             <div class="text-[11px] text-amber-300/90 font-mono bg-[#151922] p-2 rounded border border-slate-800">
               ${isEn
-                ? 'Determine which curves shift, in which direction (+ or −), and by how much (apply multiplier only to G).'
-                : 'Определите, какие кривые сдвигаются, в какую сторону (+ или −) и на какую величину (мультипликатор — только для G).'}
+                ? 'Determine which curves shift, in which direction (+ or −), and by how much (multiplier applies to autonomous spending ΔG + ΔC).'
+                : 'Определите, какие кривые сдвигаются, в какую сторону (+ или −) и на какую величину (мультипликатор — для автономных расходов ΔG + ΔC).'}
             </div>
           </div>
 
@@ -121,7 +117,7 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
                 <span class="mono font-bold text-sky-400" id="m3-val-ad">${initDad}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m3-sl-ad" class="retro-range" min="-600" max="600" step="20" value="${initDad}">
+              <input type="range" id="m3-sl-ad" class="retro-range" min="-600" max="600" step="5" value="${initDad}">
             </div>
 
             <div class="retro-box border-emerald-500/30">
@@ -139,7 +135,7 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
                 <span class="mono font-bold text-amber-400" id="m3-val-lras">${initDlras}</span>
               </div>
               <div class="retro-ticks"></div>
-              <input type="range" id="m3-sl-lras" class="retro-range" min="-400" max="400" step="20" value="${initDlras}">
+              <input type="range" id="m3-sl-lras" class="retro-range" min="-400" max="400" step="10" value="${initDlras}">
             </div>
           </div>
         </div>
@@ -193,8 +189,8 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
               <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
                 ${isEn ? 'Step 2 (5 pts): Calculate resulting equilibrium output Y* (bln ₸):' : 'Шаг 2 (5 б.): Рассчитайте итоговый равновесный выпуск Y* (млрд ₸):'}
               </label>
-              <input type="number" step="1" id="m3-input-y" value="${initYInput}"
-                     placeholder="${isEn ? 'e.g., 2120' : 'Например: 2120'}"
+              <input type="number" step="0.1" id="m3-input-y" value="${initYInput}"
+                     placeholder="${isEn ? 'e.g., 2025' : 'Например: 2025'}"
                      class="w-full bg-[#161a23] border border-slate-700 rounded-lg px-3 py-2 mono text-sm text-white focus:outline-none focus:border-sky-400">
             </div>
 
@@ -244,9 +240,9 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
     const eqY = 2000 + (dAD + dLRAS - 20 * dSRAS) / 2;
     const eqP = 100 + (dAD - (eqY - 2000)) / 20;
 
-    document.getElementById('m3-kpi-y').textContent = Math.round(eqY);
-    document.getElementById('m3-kpi-p').textContent = Math.round(eqP);
-    document.getElementById('m3-kpi-yn').textContent = Math.round(yn);
+    document.getElementById('m3-kpi-y').textContent = Math.round(eqY * 10) / 10;
+    document.getElementById('m3-kpi-p').textContent = Math.round(eqP * 10) / 10;
+    document.getElementById('m3-kpi-yn').textContent = Math.round(yn * 10) / 10;
 
     const minY = 1200, maxY = 2800;
     const minP = 50, maxP = 150;
