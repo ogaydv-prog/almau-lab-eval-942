@@ -57,7 +57,8 @@ const I18N = {
     wordsFmt: (w) => w < 30 ? `${w} слов (мин. 30, цель 30–50)` : w <= 50 ? `${w} слов (оптимально 30–50)` : `${w} слов (засчитывается)`,
     errSelectStudent: "⚠ Сначала выберите свою фамилию и подтвердите вход!",
     sending: "⏳ Отправка итоговой работы в ведомость преподавателя...",
-    submittedOk: (done) => `✅ Отправлено в таблицу преподавателя! Заполнено заданий: ${done} из 4.`
+    submittedOk: (done) => `✅ Отправлено в таблицу преподавателя! Заполнено заданий: ${done} из 4.`,
+    offlineSaved: (done) => `⚠ Нет интернета: ответы сохранены на устройстве (заполнено ${done}/4). Нажмите отправку повторно при появлении сети.`
   },
   en: {
     examBadge: "FINAL EXAM • ECONOMICS",
@@ -79,14 +80,28 @@ const I18N = {
     wordsFmt: (w) => w < 30 ? `${w} words (min 30, target 30–50)` : w <= 50 ? `${w} words (optimal 30–50)` : `${w} words (accepted)`,
     errSelectStudent: "⚠ Please select your name and confirm entry first!",
     sending: "⏳ Submitting your exam package to the instructor's gradebook...",
-    submittedOk: (done) => `✅ Sent to instructor's gradebook! Tasks completed: ${done} of 4.`
+    submittedOk: (done) => `✅ Sent to instructor's gradebook! Tasks completed: ${done} of 4.`,
+    offlineSaved: (done) => `⚠ No internet: answers saved locally (${done}/4 filled). Click submit again once online.`
   }
 };
 
 function getExamState() {
   try {
     const raw = localStorage.getItem(EXAM_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        lang: parsed.lang || 'ru',
+        studentId: typeof parsed.studentId === 'number' ? parsed.studentId : -1,
+        studentName: parsed.studentName || '',
+        confirmed: Boolean(parsed.confirmed),
+        lockedStudent: Boolean(parsed.lockedStudent),
+        startTime: parsed.startTime || null,
+        tabLeaves: Number(parsed.tabLeaves || 0),
+        submitted: Boolean(parsed.submitted),
+        drafts: parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {}
+      };
+    }
   } catch (e) {}
   return {
     lang: 'ru',
@@ -105,6 +120,12 @@ function saveExamState(st) {
   try {
     localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(st));
   } catch (e) {}
+}
+
+function formatAstanaTime(ms) {
+  const d = new Date(Number(ms) + 5 * 60 * 60 * 1000);
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 }
 
 function countWords(text) {
@@ -133,7 +154,7 @@ function updateWordBadge(taEl, badgeEl) {
 function saveDraft(taskKey, dataObj) {
   const st = getExamState();
   st.drafts = st.drafts || {};
-  st.drafts[taskKey] = dataObj;
+  st.drafts[taskKey] = Object.assign({}, st.drafts[taskKey] || {}, dataObj);
   saveExamState(st);
   refreshProgressIndicator();
 }
@@ -149,7 +170,7 @@ function refreshProgressIndicator() {
   let filled = 0;
   ['task1', 'task2', 'task3', 'task4'].forEach(k => {
     const d = st.drafts && st.drafts[k];
-    if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && d.numInput !== ''))) filled++;
+    if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && String(d.numInput).trim() !== ''))) filled++;
   });
   const badge = document.getElementById('global-progress-badge');
   if (badge) badge.textContent = dict.readyFmt(filled);
@@ -308,6 +329,7 @@ async function submitFullExam() {
   const st = getExamState();
   const dict = I18N[st.lang || 'ru'];
   const statusEl = document.getElementById('final-submit-status');
+  const btn = document.getElementById('btn-submit-all');
   if (!statusEl) return;
 
   if (!st.confirmed || st.studentId < 0) {
@@ -318,28 +340,26 @@ async function submitFullExam() {
   let doneCount = 0;
   ['task1', 'task2', 'task3', 'task4'].forEach(k => {
     const d = st.drafts && st.drafts[k];
-    if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && d.numInput !== ''))) doneCount++;
+    if (d && (countWords(d.essay) > 0 || (d.numInput !== undefined && String(d.numInput).trim() !== ''))) doneCount++;
   });
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    statusEl.innerHTML = `<span class="text-amber-400 font-bold">${dict.offlineSaved(doneCount)}</span>`;
+    return;
+  }
 
   const startMs = st.startTime || Date.now();
   const payload = {
     studentId: st.studentId,
     studentName: st.studentName,
     lang: st.lang || 'ru',
-    startTime: new Date(startMs).toLocaleString('ru-RU'),
+    startTime: formatAstanaTime(startMs),
     startTimeMs: startMs,
     tabLeaves: st.tabLeaves || 0,
     drafts: st.drafts || {}
   };
 
-  st.submitted = true;
-  saveExamState(st);
-
-  const btn = document.getElementById('btn-submit-all');
-  if (btn && st.studentId > 0) {
-    btn.disabled = true;
-    btn.style.opacity = '0.6';
-  }
+  if (btn) btn.disabled = true;
   statusEl.innerHTML = `<span class="text-sky-400">${dict.sending}</span>`;
 
   try {
@@ -349,9 +369,15 @@ async function submitFullExam() {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
+
+    const fresh = getExamState();
+    fresh.submitted = true;
+    saveExamState(fresh);
     statusEl.innerHTML = `<span class="text-emerald-400 font-bold">${dict.submittedOk(doneCount)}</span>`;
   } catch (err) {
-    statusEl.innerHTML = `<span class="text-amber-400">⚠ Ошибка сети: ${err.message}</span>`;
+    statusEl.innerHTML = `<span class="text-amber-400 font-bold">${dict.offlineSaved(doneCount)}</span>`;
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
