@@ -3,7 +3,7 @@
  * - Волна 1 (ID 1..42): базовый интерфейс.
  * - Волна 2 (ID >= 43 и ТЕСТ 0): расширенный список ADV_IDS + скрыты прямые маркеры Qc/Nash на графике.
  * - Поток 91..110 (и ТЕСТ 0): удобные средние значения MC (без прижатия к нижней оси),
- *   динамический масштаб оси Y, шаг ползунков 2/5, отображение пересечений в карточках и разные комбинации.
+ *   динамический масштаб оси Y, шаг выпусков 1, отображение пересечений в карточках и разные комбинации.
  */
 
 const MICRO_TICKET_PAIRS = [
@@ -26,7 +26,6 @@ function getEffectiveIndex(studentId) {
   const sid = Math.max(0, Number(studentId) || 0);
   if (sid === 0) return 0;
   if (sid >= 91 && sid <= 110) {
-    // Разводим варианты внутри группы 91..110, чтобы у каждого были разные темы и числа
     return ((sid - 91) * 7 + 5) % 97;
   }
   return sid;
@@ -84,7 +83,9 @@ function getMonopolyVariant(studentId) {
     ? [24, 28, 32, 36, 40, 44]
     : (adv ? [14, 22, 26, 34, 46] : [10, 20, 30, 40, 50]);
 
-  const fcPool = [200, 240, 280, 320, 360, 400, 460, 520, 600, 680];
+  const fcPool = grp
+    ? [200, 240, 280, 320, 360, 400, 460, 520, 600, 680]
+    : [180, 220, 260, 300, 340, 380, 420, 480, 540, 600, 660, 720];
 
   const a = aPool[(idx * 3 + Math.floor(idx / 7)) % aPool.length];
   let mc = mcPool[(idx * 2 + Math.floor(idx / 5)) % mcPool.length];
@@ -111,7 +112,7 @@ function mountMonopoly(containerEl, slotNum, studentId, lang) {
   const initEssay = saved.essay ?? '';
   const stepA = grp ? 5 : 2;
   const stepMc = grp ? 2 : 2;
-  const stepQ = grp ? 2 : 1;
+  const stepQ = 1;
 
   containerEl.innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -409,7 +410,7 @@ function mountCournot(containerEl, slotNum, studentId, lang) {
   const initEssay = saved.essay ?? '';
   const stepA = grp ? 5 : 2;
   const stepMc = grp ? 2 : 2;
-  const stepQ = grp ? 2 : 1;
+  const stepQ = 1;
 
   containerEl.innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
