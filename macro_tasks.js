@@ -6,7 +6,6 @@
 
 const MACRO_ADV_IDS = [11, 13, 18, 19, 27, 29, 44, 53, 54, 65, 66, 71, 79, 81, 83, 89, 90];
 
-// Волна 1 (ID 1..42) — сохранено без изменений для корректного пересчёта утренних групп
 const ADAS_SCENARIOS_W1 = [
   {
     type: 'demand_g', mpc: 0.75, dG: 40, dC: 0, dI: 40, dNX: -40, dSRAS: 0, dLRAS: 0,
@@ -55,8 +54,6 @@ const ADAS_SCENARIOS_W1 = [
   }
 ];
 
-// Волна 2 (ID >= 43 и ТЕСТ 0): только тексты без числовых подсказок в коде!
-// В каждом сценарии задействованы минимум 2–3 кривые, а направление сдвига нужно определить по смыслу.
 const ADAS_TEXTS_W2 = [
   {
     ru: "Государство увеличивает закупки на 40 млрд ₸ (MPC = 0.75), при этом чистый экспорт снижается на 60 млрд ₸. Одновременно удорожание энергоносителей повышает краткосрочные издержки фирм на 10 ценовых пунктов, а ввод новых производственных мощностей расширяет потенциал экономики (Yₙ) на 120 млрд ₸.",
@@ -117,7 +114,6 @@ function getAdAsVariant(studentId) {
     return { id: idx + 1, textRu: base.ru + extraRu, textEn: base.en + extraEn };
   }
 
-  // Волна 2 (ID >= 43 и ТЕСТ 0)
   const wIdx = sid === 0 ? 0 : (sid - 43);
   const adv = MACRO_ADV_IDS.includes(sid);
   const scIdx = adv ? (4 + (wIdx % 2)) : (wIdx % ADAS_TEXTS_W2.length);
@@ -301,7 +297,6 @@ function mountAdAsTask(containerEl, studentId, lang = 'ru') {
     const eqY = 2000 + (dAD + dLRAS - 20 * dSRAS) / 2;
     const eqP = 100 + (dAD - (eqY - 2000)) / 20;
 
-    // Для Волны 2 скрываем готовые цифры Y* и P* с экрана, чтобы не списывали с карточки
     document.getElementById('m3-kpi-y').textContent = w2 ? '•••' : Math.round(eqY);
     document.getElementById('m3-kpi-p').textContent = w2 ? '•••' : Math.round(eqP);
     document.getElementById('m3-kpi-yn').textContent = Math.round(yn);
@@ -609,7 +604,6 @@ function mountMonetaryTask(containerEl, studentId, lang = 'ru') {
     const totM2 = totM1 + addM2;
     const totM3 = totM2 + addM3;
 
-    // Для Волны 2 скрываем итоговые суммы сверху и под узлами Санки
     document.getElementById('m4-tot-m0').textContent = w2 ? '•••' : totM0;
     document.getElementById('m4-tot-m1').textContent = w2 ? '•••' : totM1;
     document.getElementById('m4-tot-m2').textContent = w2 ? '•••' : totM2;
